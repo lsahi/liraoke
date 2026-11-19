@@ -5,6 +5,13 @@ using KaraokeFilmMaker.Domain.Time;
 
 namespace KaraokeFilmMaker.Domain.Projects;
 
+public enum LyricVisualStyle
+{
+    // Existing project files use "karaoke" for the absence of an MV layer.
+    [System.Text.Json.Serialization.JsonStringEnumMemberName("karaoke")]
+    None, FocusScroll, CinemaFade, SideDuet, WipeReveal, TypePoster, Cadenza, Partita, Diorama
+}
+
 public sealed record SubtitleStyle(
     string FontFamily,
     double PrimaryFontSize,
@@ -46,10 +53,13 @@ public sealed record KaraokeProject(
     int VideoTrackCount = 1,
     MetronomeSettings? Metronome = null)
 {
-    public const int CurrentSchemaVersion = 11;
+    public const int CurrentSchemaVersion = 12;
     public const int MaximumVideoTracks = 1;
 
     public bool AudioVisualizationEnabled { get; init; }
+    public LyricVisualStyle LyricVisualStyle { get; init; } = LyricVisualStyle.None;
+    public bool ShowKaraokeSubtitles { get; init; } = true;
+    public bool ShowMvFurigana { get; init; }
     public SongTitleSettings SongTitle { get; init; } = new();
     public IReadOnlyList<SingingRole> Roles { get; init; } = [];
     // Only successfully generated full-song files are registered. They are not library assets.

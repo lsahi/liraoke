@@ -215,7 +215,23 @@
                         <ComboBoxItem Content="D · 自旋环形频谱" Tag="RotatingRing" />
                     </ComboBox>
                     <TextBlock x:Name="AudioVisualizationStatusText" Text="默认关闭 · 可配合图片背景" Foreground="#687782" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
-
+                    <TextBlock Text="MV 视觉风格" Margin="0,12,0,4" />
+                    <ComboBox x:Name="LyricVisualCombo" AutomationProperties.Name="MV 视觉风格"
+                              SelectionChanged="LyricVisual_Changed">
+                      <ComboBoxItem Tag="None" Content="无" />
+                      <ComboBoxItem Tag="TypePoster" Content="散字海报 · 错落排版" />
+                      <ComboBoxItem Tag="Cadenza" Content="心象" />
+                      <ComboBoxItem Tag="Partita" Content="云阶" />
+                      <ComboBoxItem Tag="Diorama" Content="镜台" />
+                    </ComboBox>
+                    <TextBlock x:Name="LyricVisualHint" Foreground="#526674" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <CheckBox x:Name="MvFuriganaCheck" Content="MV 歌词显示日文汉字注音" Margin="0,8,0,0" Click="MvFurigana_Click" />
+                    <CheckBox x:Name="KaraokeOverlayCheck" Content="显示卡拉 OK 字幕" Margin="0,10,0,0"
+                              Click="KaraokeOverlay_Click" ToolTip="在成片最上层叠加跟唱字幕，保留当前 MV 构图。" />
+                    <WrapPanel x:Name="LyricVisualTimingActions" Visibility="Collapsed">
+                      <Button Content="导入歌词" Click="ImportLyricsButton_Click" Margin="0,4,6,0" />
+                      <Button Content="去打轴" Click="GoToRecordingLyrics_Click" Margin="0,4,0,0" />
+                    </WrapPanel>
                     </StackPanel>
                   </Border>
                   <Border x:Name="RolesSection" Background="#F1FAFE" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,10">

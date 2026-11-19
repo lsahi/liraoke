@@ -24,7 +24,7 @@
        Stretch="Uniform" MediaOpened="Video_Opened" MediaFailed="Video_Failed" Visibility="Hidden"/>
      <Image x:Name="Still" Stretch="UniformToFill" Visibility="Collapsed"/>
      <controls:AudioVisualizationOverlay x:Name="Visualization" IsHitTestVisible="False"/>
-     <controls:SubtitleOverlay x:Name="Subtitles" IsHitTestVisible="False"/>
+     <controls:SubtitleOverlay x:Name="Subtitles" UseProjectLyricVisuals="False" IsHitTestVisible="False"/>
     </Grid>
    </Viewbox>
   </Border>

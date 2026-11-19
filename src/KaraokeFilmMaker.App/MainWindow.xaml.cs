@@ -651,6 +651,7 @@ public partial class MainWindow : Window
 
     private void RefreshLyricRows()
     {
+        RefreshLyricVisualFields();
         int selected = Math.Max(0, LyricsGrid.SelectedIndex);
         LyricSourceText.Text = _workspace?.Project.Lyrics.Source is { } source
             ? $"来源：{source.Provider} · {source.Title} — {source.Artist}" : "";

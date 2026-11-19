@@ -9,6 +9,30 @@ namespace KaraokeFilmMaker.Infrastructure.Tests;
 public sealed class RoleTitlePersistenceTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "Liraoke.Roles", Guid.NewGuid().ToString("N"));
+    [Theory]
+    [InlineData(null, LyricVisualStyle.None, true)]
+    [InlineData("karaoke", LyricVisualStyle.None, true)]
+    [InlineData("focusScroll", LyricVisualStyle.FocusScroll, false)]
+    public async Task SchemaElevenKeepsThePreviouslyVisibleLayer(string? oldStyle, LyricVisualStyle style, bool overlay)
+    {
+        var repo = new JsonProjectRepository();
+        await repo.SaveAsync(_root, KaraokeProject.Create("旧工程", DateTimeOffset.UnixEpoch));
+        string path = Path.Combine(_root, "project.kfp");
+        var json = JsonNode.Parse(await File.ReadAllTextAsync(path))!.AsObject();
+        json["schemaVersion"] = 11;
+        json.Remove("showKaraokeSubtitles");
+        if (oldStyle is null) { json.Remove("lyricVisualStyle"); }
+        else { json["lyricVisualStyle"] = oldStyle; }
+        await File.WriteAllTextAsync(path, json.ToJsonString());
+
+        var project = await repo.LoadAsync(_root);
+        Assert.Equal(style, project.LyricVisualStyle);
+        Assert.Equal(overlay, project.ShowKaraokeSubtitles);
+        await repo.SaveAsync(_root, project with { ShowKaraokeSubtitles = !overlay });
+        var reopened = await repo.LoadAsync(_root);
+        Assert.Equal(style, reopened.LyricVisualStyle);
+        Assert.Equal(!overlay, reopened.ShowKaraokeSubtitles);
+    }
     [Fact]
     public async Task RolesAndTitleRoundTripAndSchemaNineGetsSafeDefaults()
     {

@@ -1,4 +1,5 @@
 using KaraokeFilmMaker.Domain.Lyrics;
+using KaraokeFilmMaker.Domain.Projects;
 using KaraokeFilmMaker.Domain.Time;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -13,6 +14,9 @@ public enum SubtitleSlot
 
 public sealed record SubtitleHighlight(IReadOnlyList<TextRange> DisplayRanges, double Progress);
 
+public sealed record LyricVisualPose(double CenterY, double Scale, double Opacity,
+    double HorizontalAnchor = .5, double Reveal = 1);
+
 public sealed record SubtitleLineScene(
     LyricLine Line,
     SubtitleSlot Slot,
@@ -21,18 +25,125 @@ public sealed record SubtitleLineScene(
     double AuxiliaryProgress,
     LyricLanguage Language = LyricLanguage.Chinese,
     IReadOnlyDictionary<Guid, double>? UnitProgress = null,
-    double? EntranceProgress = null);
+    double? EntranceProgress = null,
+    LyricVisualPose? VisualPose = null,
+    int RepeatIndex = 0);
 
 public sealed record SubtitleScene(IReadOnlyList<SubtitleLineScene> Lines);
 
 public sealed class SubtitleSceneBuilder
 {
     public const double PreviewLeadSeconds = 6;
+    private LyricDocument? _visualDocument;
+    private LyricLine[] _visualLines = [];
+    private bool[] _alternateLane = [];
+    private int[] _repeatIndices = [];
+
+    public SubtitleScene BuildMvScene(KaraokeProject project, ProjectTime time) =>
+        project.LyricVisualStyle == LyricVisualStyle.None ? new([])
+            : BuildVisual(project.Lyrics, time, project.LyricVisualStyle);
+
+    public static bool HasDisplayTime(LyricLine line) => !line.IsInstrumental
+        && !string.IsNullOrWhiteSpace(line.PrimaryText) && line.Timing.Duration.Microseconds > 0;
+
+    private SubtitleScene BuildVisual(LyricDocument document, ProjectTime time, LyricVisualStyle style)
+    {
+        if (!ReferenceEquals(_visualDocument, document))
+        {
+            _visualLines = document.Lines.Where(HasDisplayTime).OrderBy(line => line.Timing.Start).ToArray();
+            _alternateLane = new bool[_visualLines.Length];
+            _repeatIndices = new int[_visualLines.Length];
+            var repeats = new Dictionary<string, int>(StringComparer.Ordinal);
+            ProjectTime mainLaneEnd = ProjectTime.Zero;
+            for (int i = 0; i < _visualLines.Length; i++)
+            {
+                string lyric = _visualLines[i].PrimaryText.Trim();
+                _repeatIndices[i] = repeats.GetValueOrDefault(lyric);
+                repeats[lyric] = _repeatIndices[i] + 1;
+                _alternateLane[i] = _visualLines[i].Timing.Start < mainLaneEnd;
+                if (!_alternateLane[i]) { mainLaneEnd = _visualLines[i].Timing.End; }
+            }
+            _visualDocument = document;
+        }
+        if (_visualLines.Length == 0) { return new([]); }
+
+        // Find the last started line. The transition is sampled from song time, including after a seek.
+        int lo = 0, hi = _visualLines.Length;
+        while (lo < hi)
+        {
+            int mid = lo + (hi - lo) / 2;
+            if (_visualLines[mid].Timing.Start <= time) { lo = mid + 1; }
+            else { hi = mid; }
+        }
+        int current = Math.Max(0, lo - 1);
+        double seconds = time.TotalSeconds;
+        double cursor = current;
+        if (style == LyricVisualStyle.FocusScroll && current + 1 < _visualLines.Length)
+        {
+            double nextStart = _visualLines[current + 1].Timing.Start.TotalSeconds;
+            double sweep = Math.Min(.45, nextStart - _visualLines[current].Timing.Start.TotalSeconds);
+            if (sweep > 0) { cursor += Smooth(1 - (nextStart - seconds) / sweep); }
+        }
+        List<SubtitleLineScene> visible = [];
+        for (int index = Math.Max(current - 1, 0); index <= Math.Min(current + 2, _visualLines.Length - 1); index++)
+        {
+            var line = _visualLines[index];
+            double before = line.Timing.Start.TotalSeconds - seconds;
+            double after = seconds - line.Timing.End.TotalSeconds;
+            bool active = before <= 0 && after < 0;
+            var pose = style == LyricVisualStyle.FocusScroll ? FocusPose(index - cursor, before, after)
+                : active ? PhrasePose(style, index, _alternateLane[index], -before, -after) : null;
+            if (pose is null || pose.Opacity <= 0 || pose.Reveal <= 0) { continue; }
+            // Imported LRC units may have evenly estimated durations. Only colour actual applied timings.
+            bool timedUnits = style != LyricVisualStyle.TypePoster && active && line.IsHighlightEnabled && line.Units.Count > 0
+                && line.Units.All(unit => unit.IsConfirmed || unit.IsAutoTimed);
+            visible.Add(new(line, SubtitleSlot.TopLeft, active, timedUnits ? BuildHighlights(line, time) : [],
+                timedUnits ? AuxiliaryProgress(line, time) : 0, document.Language, VisualPose: pose, RepeatIndex: _repeatIndices[index]));
+        }
+        return new(visible);
+
+    }
+
+    private static LyricVisualPose FocusPose(double offset, double before, double after)
+    {
+        double visibility = Smooth((1.4 - before) / .4) * Smooth((.5 - after) / .5) * Smooth(2 - Math.Abs(offset));
+        double focus = Math.Max(0, 1 - Math.Abs(offset));
+        return new(.5 + .22 * offset, .82 + .18 * focus, visibility * (.48 + .52 * focus));
+    }
+
+    private static LyricVisualPose PhrasePose(LyricVisualStyle style, int index, bool alternateLane,
+        double elapsed, double remaining)
+    {
+        // Short syllabic phrases still have a fully legible hold between entrance and exit.
+        double quarter = (elapsed + remaining) * .25;
+        double enter = Smooth(elapsed / Math.Min(.42, quarter));
+        double exit = Smooth(remaining / Math.Min(.28, quarter));
+        bool left = index % 2 == 0;
+        return style switch
+        {
+            LyricVisualStyle.CinemaFade => new((alternateLane ? .56 : .80) + .035 * (1 - enter),
+                1, enter * exit),
+            LyricVisualStyle.SideDuet => new(left ? .35 : .66, .94 + .06 * enter,
+                enter * exit, left ? .12 * enter : 1 - .12 * enter),
+            LyricVisualStyle.WipeReveal => new(alternateLane ? .69 : .43, 1, exit, .08, enter),
+            LyricVisualStyle.TypePoster => new(alternateLane ? .72 : .31, 1, exit, left ? .1 : .9),
+            LyricVisualStyle.Cadenza => new(alternateLane ? .73 : .39, .94 + .06 * enter, enter * exit, left ? .4 : .6),
+            LyricVisualStyle.Partita => new(alternateLane ? .73 : .38, 1, exit, left ? .10 : .16),
+            LyricVisualStyle.Diorama => new(alternateLane ? .68 : .48, .92 + .08 * enter, enter * exit),
+            _ => throw new ArgumentOutOfRangeException(nameof(style)),
+        };
+    }
+
+    private static double Smooth(double value)
+    {
+        double x = Math.Clamp(value, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
     public SubtitleScene Build(LyricDocument document, ProjectTime time)
     {
         var timed = document.Lines.Select((line, index) => (Line: line, Index: index))
-            .Where(item => !item.Line.IsInstrumental && !string.IsNullOrWhiteSpace(item.Line.PrimaryText)
-                && item.Line.Timing.Duration.Microseconds > 0)
+            .Where(item => HasDisplayTime(item.Line))
             .OrderBy(item => item.Line.Timing.Start).ThenBy(item => item.Index).ToArray();
         List<SubtitleLineScene> visible = [];
         var active = Enumerable.Range(0, timed.Length)

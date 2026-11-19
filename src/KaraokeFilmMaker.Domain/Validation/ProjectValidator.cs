@@ -37,6 +37,8 @@ public static class ProjectValidator
 
         if (!Enum.IsDefined(project.AudioVisualizationStyle))
         { errors.Add("Unknown audio visualization style."); }
+        if (!Enum.IsDefined(project.LyricVisualStyle))
+        { errors.Add("未知的歌词动效。"); }
         if (project.SchemaVersion <= 0 || project.SchemaVersion > KaraokeProject.CurrentSchemaVersion)
         {
             errors.Add($"Unsupported schema version: {project.SchemaVersion}.");

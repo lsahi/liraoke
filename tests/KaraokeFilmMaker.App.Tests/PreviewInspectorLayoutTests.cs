@@ -28,6 +28,16 @@ public sealed class PreviewInspectorLayoutTests
                 Field("_workspace").SetValue(window, new WorkspaceSession(Path.GetTempPath(), project));
                 Call(window, "RefreshWorkspaceDisplay");
                 Call(window, "RefreshExportPreset");
+                var styles = (ComboBox)window.FindName("LyricVisualCombo");
+                var effects = styles.Items.Cast<ComboBoxItem>().Skip(1).ToArray();
+                Assert.Equal(["TypePoster", "Cadenza", "Partita", "Diorama"], effects.Select(item => (string)item.Tag));
+                Assert.All(effects, item => Assert.False(item.IsEnabled));
+                Assert.Equal(0, styles.SelectedIndex);
+                var overlay = (CheckBox)window.FindName("KaraokeOverlayCheck");
+                Assert.True(overlay.IsChecked);
+                overlay.IsChecked = false;
+                overlay.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                Assert.False(((WorkspaceSession)Field("_workspace").GetValue(window)!).Project.ShowKaraokeSubtitles);
                 var content = (FrameworkElement)window.Content;
                 var tabs = (TabControl)window.FindName("PreviewInspectorTabs");
                 var scroll = (ScrollViewer)window.FindName("PreviewSettingsScroll");
@@ -60,6 +70,31 @@ public sealed class PreviewInspectorLayoutTests
                     void Layout() { content.Measure(size); content.Arrange(new Rect(size)); content.UpdateLayout(); }
                 }
                 Assert.False(((Button)window.FindName("InspectorMakeAccompanimentButton")).IsEnabled);
+                var lyrics = new KaraokeFilmMaker.Application.Lyrics.LyricImportService().Parse(
+                    "[00:00]光と影", ".lrc", KaraokeFilmMaker.Domain.Lyrics.LyricLanguage.Japanese);
+                Field("_workspace").SetValue(window, new WorkspaceSession(Path.GetTempPath(), project with { Lyrics = lyrics }));
+                Call(window, "RefreshExportPreset");
+                foreach (var item in effects)
+                {
+                    Assert.True(item.IsEnabled);
+                    styles.SelectedItem = item;
+                    var edited = (WorkspaceSession)Field("_workspace").GetValue(window)!;
+                    Assert.Equal(item.Tag, edited.Project.LyricVisualStyle.ToString());
+                    Assert.Same(lyrics, edited.Project.Lyrics);
+                    Assert.True(edited.Project.ShowKaraokeSubtitles);
+                    var ruby = (CheckBox)window.FindName("MvFuriganaCheck");
+                    Assert.True(ruby.IsEnabled);
+                    ruby.IsChecked = true;
+                    ruby.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                    Assert.True(((WorkspaceSession)Field("_workspace").GetValue(window)!).Project.ShowMvFurigana);
+                    overlay.IsChecked = false;
+                    overlay.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                    var mvOnly = ((WorkspaceSession)Field("_workspace").GetValue(window)!).Project;
+                    Assert.False(mvOnly.ShowKaraokeSubtitles);
+                    Assert.Equal(edited.Project.LyricVisualStyle, mvOnly.LyricVisualStyle);
+                    overlay.IsChecked = true;
+                    overlay.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                }
                 ((TabControl)window.FindName("EditorTabs")).SelectedItem = window.FindName("RecordingTab");
                 Assert.True(double.IsNaN(monitor.Width)); Assert.True(double.IsNaN(monitor.Height));
                 completion.SetResult();
