@@ -124,7 +124,7 @@ public partial class MainWindow
         // Match explicit Save: collect already approved editor fields before persisting.
         // Unapplied lyric text / quick-edit drafts and timing are rejected by CheckAiDrafts.
         ApplyLyricRowsToProject(); ApplyVideoRowsToProject(); ApplySubtitleStyleFields(); ApplyExportPreset();
-        _workspace = await _workspaceService.SaveAsync(_workspace);
+        if (!await SaveCurrentWorkspaceAsync()) throw new OperationCanceledException("已取消保存工程。");
         _lastExplicitContent = ProjectRecoveryStore.Content(_workspace.Project);
         _availableRecovery = null; RecoveryButton.Visibility = Visibility.Collapsed;
         RefreshWorkspaceDisplay(); StatusText.Text = "AI 操作已应用并保存。";

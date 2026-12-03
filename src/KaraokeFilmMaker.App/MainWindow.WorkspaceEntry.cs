@@ -25,7 +25,7 @@ public partial class MainWindow
         await RunUiOperationAsync(async () =>
         {
             _workspace = await _workspaceService.OpenAsync(fileOrDirectory, _operationCancellation!.Token);
-            _dialogLocations.Remember(DialogLocation.OpenWorkspace, _workspace.RootPath);
+            if (!IsOsuDraft) _dialogLocations.Remember(DialogLocation.OpenWorkspace, _workspace.RootPath);
             ResetMarkers();
             RefreshMarkerList();
             RefreshWorkspaceDisplay();

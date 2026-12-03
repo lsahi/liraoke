@@ -1,15 +1,15 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Keep the working canvas neutral; brand colours are quiet borders and small accents. -->
-    <SolidColorBrush x:Key="LiraInk" Color="#34424D" />
-    <SolidColorBrush x:Key="LiraMutedInk" Color="#687782" />
-    <SolidColorBrush x:Key="LiraLine" Color="#DDE6EA" />
-    <SolidColorBrush x:Key="LiraBlue" Color="#F2FAFD" />
-    <SolidColorBrush x:Key="LiraYellow" Color="#FFFDF5" />
+    <SolidColorBrush x:Key="LiraInk" Color="#202124" />
+    <SolidColorBrush x:Key="LiraMutedInk" Color="#59616B" />
+    <SolidColorBrush x:Key="LiraLine" Color="#DFE2E7" />
+    <SolidColorBrush x:Key="LiraBlue" Color="#EEF3FB" />
+    <SolidColorBrush x:Key="LiraYellow" Color="#FFFBEB" />
     <Style x:Key="LiraButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="White" />
         <Setter Property="Foreground" Value="{StaticResource LiraInk}" />
-        <Setter Property="BorderBrush" Value="#C9DDE6" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="12,7" />
         <Setter Property="Cursor" Value="Hand" />
@@ -17,29 +17,30 @@
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
             <Border x:Name="Chrome" Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="6" Padding="{TemplateBinding Padding}">
+                    CornerRadius="4" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
             </Border>
             <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#F0F9FC" /><Setter TargetName="Chrome" Property="BorderBrush" Value="#96C6D7" /></Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="#4A99B8" /></Trigger>
-                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#DFEFF5" /></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#EDF1F6" /><Setter TargetName="Chrome" Property="BorderBrush" Value="#DFE4EB" /></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="#1769E8" /></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#DEEAFE" /></Trigger>
                 <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chrome" Property="Opacity" Value="0.45" /></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="Button" BasedOn="{StaticResource LiraButtonStyle}" />
-    <Style TargetType="TextBox">
+    <Style x:Key="LiraInputStyle" TargetType="TextBox">
         <Setter Property="Background" Value="White" />
         <Setter Property="Foreground" Value="{StaticResource LiraInk}" />
-        <Setter Property="BorderBrush" Value="#CCDCE4" />
+        <Setter Property="BorderBrush" Value="#D6DAE1" />
         <Setter Property="Padding" Value="7,5" />
         <Setter Property="CaretBrush" Value="{StaticResource LiraInk}" />
-        <Setter Property="SelectionBrush" Value="#B5DDEB" />
+        <Setter Property="SelectionBrush" Value="#B7D5FF" />
     </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource LiraInputStyle}" />
     <Style TargetType="ComboBox">
         <Setter Property="Background" Value="White" /><Setter Property="Foreground" Value="{StaticResource LiraInk}" />
-        <Setter Property="BorderBrush" Value="#CCDCE4" /><Setter Property="Padding" Value="7,5" />
+        <Setter Property="BorderBrush" Value="#D6DAE1" /><Setter Property="Padding" Value="7,5" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style TargetType="CheckBox">
@@ -57,36 +58,48 @@
                 <ContentPresenter />
             </Border>
             <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#F7FBFD" /></Trigger>
-                <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#ECF7FB" /><Setter TargetName="ItemChrome" Property="BorderBrush" Value="#A6CEDD" /></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#F4F6F8" /></Trigger>
+                <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#E5EFFF" /><Setter TargetName="ItemChrome" Property="BorderBrush" Value="#CCDFFF" /></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="DataGrid">
         <Setter Property="Background" Value="White" /><Setter Property="Foreground" Value="{StaticResource LiraInk}" />
         <Setter Property="BorderBrush" Value="{StaticResource LiraLine}" /><Setter Property="BorderThickness" Value="1" />
-        <Setter Property="RowBackground" Value="White" /><Setter Property="AlternatingRowBackground" Value="#FBFDFE" />
-        <Setter Property="HorizontalGridLinesBrush" Value="#EDF2F5" /><Setter Property="VerticalGridLinesBrush" Value="#EDF2F5" />
+        <Setter Property="RowBackground" Value="White" /><Setter Property="AlternatingRowBackground" Value="#FAFBFC" />
+        <Setter Property="HorizontalGridLinesBrush" Value="#EBEDF1" /><Setter Property="VerticalGridLinesBrush" Value="#EBEDF1" />
         <Setter Property="GridLinesVisibility" Value="Horizontal" />
     </Style>
     <Style TargetType="DataGridColumnHeader">
-        <Setter Property="Background" Value="#F6FAFC" /><Setter Property="Foreground" Value="#5E7380" />
+        <Setter Property="Background" Value="#F5F6F8" /><Setter Property="Foreground" Value="#4C5562" />
         <Setter Property="Padding" Value="10,9" /><Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="BorderBrush" Value="#E4EDF1" /><Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderBrush" Value="#DFE2E7" /><Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
     <Style TargetType="DataGridCell">
         <Setter Property="BorderThickness" Value="0" /><Setter Property="Foreground" Value="{StaticResource LiraInk}" />
         <Setter Property="Padding" Value="3" />
         <Style.Triggers>
-            <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#EAF6FB" /><Setter Property="Foreground" Value="#274C60" /></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#E5EFFF" /><Setter Property="Foreground" Value="#173F78" /></Trigger>
         </Style.Triggers>
+    </Style>
+    <Style TargetType="TabItem">
+        <Setter Property="Padding" Value="9,4"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+            <Border x:Name="TabSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}">
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="#F2F4F7"/></Trigger>
+                <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabSurface" Property="BorderBrush" Value="#2875EE"/><Setter Property="Foreground" Value="#174D9F"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="ContextMenu">
         <Setter Property="Background" Value="White" /><Setter Property="Foreground" Value="{StaticResource LiraInk}" />
         <Setter Property="BorderBrush" Value="{StaticResource LiraLine}" />
     </Style>
     <Style TargetType="ProgressBar">
-        <Setter Property="Foreground" Value="#97CBDD" /><Setter Property="Background" Value="#F2F7F9" />
-        <Setter Property="BorderBrush" Value="#E1EBEF" />
+        <Setter Property="Foreground" Value="#639AFF" /><Setter Property="Background" Value="#EEF1F5" />
+        <Setter Property="BorderBrush" Value="#DFE2E7" />
     </Style>
 </ResourceDictionary>

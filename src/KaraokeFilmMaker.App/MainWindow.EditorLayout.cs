@@ -30,6 +30,7 @@ public partial class MainWindow
         ClearVideoPreview();
         (IsRecordingMode ? RecordingMonitorHost : PreviewMonitorHost).Content = SharedMonitor;
         RefreshPreviewMonitorSize();
+        StoryboardPreview.Visibility = IsPreviewMode ? Visibility.Visible : Visibility.Collapsed;
         SubtitlePreview.Visibility = IsPreviewMode ? Visibility.Visible : Visibility.Collapsed;
         RefreshAudioVisualizationPreview(_playback.Position);
         RefreshLyricPreview(_playback.Position);

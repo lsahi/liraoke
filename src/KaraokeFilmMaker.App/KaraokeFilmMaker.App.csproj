@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\StoryboardMaker\StoryboardMaker.csproj" />
     <ProjectReference Include="..\KaraokeFilmMaker.Domain\KaraokeFilmMaker.Domain.csproj" />
     <ProjectReference Include="..\KaraokeFilmMaker.Application\KaraokeFilmMaker.Application.csproj" />
     <ProjectReference Include="..\KaraokeFilmMaker.Infrastructure\KaraokeFilmMaker.Infrastructure.csproj" />
@@ -37,6 +38,8 @@
     <Content Include="..\..\tools\ffmpeg\ffmpeg-8.1.2-essentials_build\LICENSE" Link="tools\ffmpeg\LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\scripts\media-toolchain.json" Link="tools\ffmpeg\media-toolchain.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\THIRD_PARTY_NOTICES.txt" Link="THIRD_PARTY_NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\KaraokeFilmMaker.Infrastructure\Storyboard\Upstream\LICENCE.txt" Link="licenses\osu-MIT.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\KaraokeFilmMaker.Infrastructure\Storyboard\Upstream\framework-LICENCE.txt" Link="licenses\osu-framework-MIT.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\KaraokeFilmMaker.Infrastructure\Separation\Runtime\demucs-worker.py" Link="tools\demucs\demucs-worker.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\tools\demucs\cpu\**\*" Link="tools\demucs\cpu\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\tools\demucs\model\**\*" Link="tools\demucs\model\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />

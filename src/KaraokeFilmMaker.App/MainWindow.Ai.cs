@@ -19,9 +19,16 @@ public partial class MainWindow
     {
         AssistantPanel.Initialize(_userPreferenceStore, new KaraokeFilmMaker.Infrastructure.Ai.PiCordisChatService(toolFactory: () =>
         {
+            var lyricCache = new KaraokeFilmMaker.Application.Ai.LyricQueryCache();
             Guid? projectId = _workspace?.Project.Id;
             return new KaraokeFilmMaker.Application.Ai.AiToolBridge((name, args, token) =>
                 Dispatcher.InvokeAsync(async () => {
+                    if (name == "get_lyrics" && _workspace is { } session && session.Project.Id == projectId && !_isBusy)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        CheckAiProject(projectId);
+                        return lyricCache.Read(session.Project.Lyrics,args);
+                    }
                     var result = await ExecuteAiToolAsync(projectId, name, args, token);
                     if (name == "create_workspace") projectId = _workspace?.Project.Id;
                     return result;

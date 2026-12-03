@@ -60,6 +60,7 @@ public sealed record KaraokeProject(
     public LyricVisualStyle LyricVisualStyle { get; init; } = LyricVisualStyle.None;
     public bool ShowKaraokeSubtitles { get; init; } = true;
     public bool ShowMvFurigana { get; init; }
+    public string? StoryboardScript { get; init; }
     public SongTitleSettings SongTitle { get; init; } = new();
     public IReadOnlyList<SingingRole> Roles { get; init; } = [];
     // Only successfully generated full-song files are registered. They are not library assets.

@@ -1,5 +1,11 @@
 KaraokeFilmMaker MVP third-party components
 
+osu! legacy storyboard decoder adaptation: ppy/osu, revision 0723b2e8df4f4abb5de58193c8a38b43fc98e5ae (MIT).
+https://github.com/ppy/osu/blob/0723b2e8df4f4abb5de58193c8a38b43fc98e5ae/osu.Game/Beatmaps/Formats/LegacyStoryboardDecoder.cs
+osu!framework easing functions: ppy/osu-framework, revision 40e3e14f5df4ad7ef14b104b81b7297316493d75 (MIT).
+https://github.com/ppy/osu-framework/tree/40e3e14f5df4ad7ef14b104b81b7297316493d75/osu.Framework/Graphics
+Full notices ship in licenses/osu-MIT.txt and licenses/osu-framework-MIT.txt.
+
 .NET / WPF: Microsoft, MIT license.
 https://github.com/dotnet/runtime
 https://github.com/dotnet/wpf

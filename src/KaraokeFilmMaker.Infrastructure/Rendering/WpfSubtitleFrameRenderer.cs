@@ -13,6 +13,7 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
     private readonly KaraokeProject _project;
     private readonly AudioVisualizationData? _audioVisualization;
     private readonly WpfAudioVisualizationPainter _audioVisualizationPainter = new();
+    private readonly Storyboard.OsuPainter _storyboard = new();
     private readonly WpfProjectOverlayPainter _overlays = new();
     private readonly TaskCompletionSource<Dispatcher> _dispatcherReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -20,8 +21,10 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
     private DrawingVisual? _visual;
     private RenderTargetBitmap? _bitmap;
 
-    public WpfSubtitleFrameRenderer(KaraokeProject project, AudioVisualizationData? audioVisualization = null)
+    private readonly string? _workspacePath;
+    public WpfSubtitleFrameRenderer(KaraokeProject project, AudioVisualizationData? audioVisualization = null, string? workspacePath = null)
     {
+        _workspacePath = workspacePath;
         _project = project;
         _audioVisualization = audioVisualization;
         var thread = new Thread(() =>
@@ -65,6 +68,7 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
         DrawingVisual visual = _visual ??= new DrawingVisual();
         using (DrawingContext context = visual.RenderOpen())
         {
+            _storyboard.Draw(context, _project.StoryboardScript, _workspacePath, time.TotalMilliseconds, width, height);
             if (_project.AudioVisualizationEnabled && _project.AudioVisualizationStyle.IsAvailable())
             {
                 _audioVisualizationPainter.Draw(context, _audioVisualization, time, width, height, _project.AudioVisualizationStyle);

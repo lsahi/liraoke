@@ -123,7 +123,7 @@ public sealed class VideoExportService(MediaToolchain tools)
             "-movflags", "+faststart", "-progress", "pipe:1", temporary]);
         try
         {
-            await using var renderer = new WpfSubtitleFrameRenderer(project, visualization);
+            await using var renderer = new WpfSubtitleFrameRenderer(project, visualization, workspacePath);
             long count = (long)Math.Ceiling((decimal)area.Duration.Microseconds * preset.FramesPerSecond / 1_000_000);
             await MediaProcess.RunAsync(tools.FfmpegPath, args, cancellationToken, async (stream, token) =>
             {

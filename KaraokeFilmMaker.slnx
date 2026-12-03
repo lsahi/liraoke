@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/StoryboardMaker/StoryboardMaker.csproj" />
     <Project Path="src/KaraokeFilmMaker.App/KaraokeFilmMaker.App.csproj" />
     <Project Path="src/KaraokeFilmMaker.Application/KaraokeFilmMaker.Application.csproj" />
     <Project Path="src/KaraokeFilmMaker.Domain/KaraokeFilmMaker.Domain.csproj" />

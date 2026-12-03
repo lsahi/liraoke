@@ -89,6 +89,7 @@ public partial class MainWindow : Window
         await RunUiOperationAsync(async () =>
         {
             _workspace = await _workspaceService.CreateAsync(dialog.FolderName, title);
+            _awaitingFirstSave = _workspace.Project.Id;
             _dialogLocations.SeedOpenWorkspace(_workspace.RootPath);
             ResetMarkers();
             RefreshMarkerList();
@@ -123,7 +124,7 @@ public partial class MainWindow : Window
             ApplyVideoRowsToProject();
             ApplySubtitleStyleFields();
             ApplyExportPreset();
-            _workspace = await _workspaceService.SaveAsync(_workspace);
+            if (!await SaveCurrentWorkspaceAsync()) return;
             _lastExplicitContent = ProjectRecoveryStore.Content(_workspace.Project);
             _availableRecovery = null;
             RecoveryButton.Visibility = Visibility.Collapsed;
@@ -260,6 +261,7 @@ public partial class MainWindow : Window
             await PrepareProjectPlaybackAsync(force: true);
             ResetMarkers();
             RefreshMarkerList();
+            RefreshVideoRows();
             RefreshWorkspaceDisplay();
             PositionSlider.Maximum = Math.Max(0.001, _playback.Duration.TotalSeconds);
             PositionSlider.Value = 0;
@@ -558,6 +560,12 @@ public partial class MainWindow : Window
         await _playback.DisposeAsync();
         _japaneseReadingService.Dispose();
         _languagePluginLoader.Dispose();
+        foreach (var directory in _osuDraftDirectories)
+        {
+            try { Directory.Delete(directory, true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
     }
 
     private IReadOnlyList<UnitTapTarget>? _listedPlan;
@@ -639,14 +647,14 @@ public partial class MainWindow : Window
         if (_workspace is null)
         {
             Title = AppBrand.DisplayName;
-            ProjectTitleText.Text = AppBrand.DisplayName;
-            SourceText.Text = "请先新建或打开工作区";
+            ProjectTitleText.Text = "选择工作区";
+            WorkspaceSwitcher.ToolTip = "新建或打开工作区";
             return;
         }
 
         ProjectTitleText.Text = _workspace.Project.Title;
         Title = $"{_workspace.Project.Title} — {AppBrand.DisplayName}";
-        SourceText.Text = $"{_workspace.RootPath} · {_workspace.Project.MediaAssets.Count} 个素材";
+        WorkspaceSwitcher.ToolTip = $"{_workspace.RootPath} · {_workspace.Project.MediaAssets.Count} 个素材";
     }
 
     private void RefreshLyricRows()

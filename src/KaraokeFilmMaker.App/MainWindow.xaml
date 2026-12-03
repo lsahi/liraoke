@@ -5,12 +5,12 @@
         xmlns:local="clr-namespace:KaraokeFilmMaker.App"
         Title="{x:Static local:AppBrand.DisplayName}" Icon="/Liraoke;component/Assets/Liraoke.ico"
         Height="940" Width="1440" MinHeight="760" MinWidth="1100"
-        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="13" Foreground="#34424D"
-        Background="#FAFCFD" UseLayoutRounding="True"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI" FontSize="13" Foreground="#202124"
+        Background="#F8F9FB" UseLayoutRounding="True"
         PreviewKeyDown="Window_PreviewKeyDown"
         Closing="Window_Closing"
         Closed="Window_Closed">
-    <Grid x:Name="ClientRoot" Background="#FAFCFD" ClipToBounds="True">
+    <Grid x:Name="ClientRoot" Background="#F8F9FB" ClipToBounds="True">
     <Grid.Resources>
       <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
@@ -18,14 +18,14 @@
         </ResourceDictionary.MergedDictionaries>
         <controls:ThumbnailImageConverter x:Key="ThumbnailImageConverter" />
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="#687782" /><Setter Property="Padding" Value="20,11" />
+            <Setter Property="Foreground" Value="#59616B" /><Setter Property="Padding" Value="20,11" />
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
                 <Border x:Name="TabChrome" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,3" CornerRadius="6,6,0,0" Padding="{TemplateBinding Padding}" Margin="0,0,6,0">
                     <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" />
                 </Border>
                 <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="#F2FAFD" /></Trigger>
-                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="White" /><Setter TargetName="TabChrome" Property="BorderBrush" Value="#8DC5D7" /><Setter Property="Foreground" Value="#2E5669" /><Setter Property="FontWeight" Value="SemiBold" /></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="#EEF3FB" /></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabChrome" Property="Background" Value="White" /><Setter TargetName="TabChrome" Property="BorderBrush" Value="#2875EE" /><Setter Property="Foreground" Value="#174D9F" /><Setter Property="FontWeight" Value="SemiBold" /></Trigger>
                 </ControlTemplate.Triggers>
             </ControlTemplate></Setter.Value></Setter>
         </Style>
@@ -38,27 +38,42 @@
             <RowDefinition x:Name="TimelineRow" Height="280" MinHeight="180" />
         </Grid.RowDefinitions>
 
-        <Border Padding="16,10" Background="#FFFFFF" BorderBrush="#EFE8D4" BorderThickness="0,0,0,1">
+        <Border Background="#F8F9FB" BorderBrush="#DFE2E7" BorderThickness="0,0,0,1">
             <DockPanel LastChildFill="True">
-                <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0">
-                    <Button x:Name="NewWorkspaceButton" Padding="12,7" Margin="4,2"
+                <Border DockPanel.Dock="Bottom" Padding="8,3" BorderBrush="#E2E5EB" BorderThickness="0,1,0,0">
+                <WrapPanel HorizontalAlignment="Left">
+                    <WrapPanel.Resources>
+                        <Style TargetType="Button" BasedOn="{StaticResource LiraButtonStyle}">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="FontSize" Value="15" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="Padding" Value="15,8" />
+                            <Setter Property="Margin" Value="0,1,6,1" />
+                        </Style>
+                    </WrapPanel.Resources>
+                    <Button x:Name="NewWorkspaceButton"
                             Click="NewWorkspaceButton_Click" Content="新建工作区" />
-                    <Button x:Name="OpenWorkspaceButton" Padding="12,7" Margin="4,2"
+                    <Button x:Name="OpenWorkspaceButton"
                             Click="OpenWorkspaceButton_Click" Content="打开工作区" />
-                    <Button x:Name="MakeAccompanimentButton" Padding="12,7" Margin="4,2" Click="VocalSeparation_Click" Content="制作伴奏" ToolTip="为当前歌曲制作并关联伴奏；不替换歌曲或改变打轴。" />
-                    <Button x:Name="UndoProjectButton" Padding="12,7" Margin="4,2" Click="UndoProjectButton_Click" Content="撤销" />
-                    <Button x:Name="SaveWorkspaceButton" Padding="12,7" Margin="4,2"
+                    <Button Content="导入osu项目" Click="OpenButtonMenu_Click" IsEnabled="{Binding IsEnabled, ElementName=NewWorkspaceButton}">
+                        <Button.ContextMenu><ContextMenu><MenuItem Header="选择 .osz 歌曲包…" Click="OsuFile_Click"/><MenuItem Header="选择 osu! 歌曲文件夹…" Click="OsuFolder_Click"/></ContextMenu></Button.ContextMenu>
+                    </Button>
+                    <Button Content="故事板制作" Click="StoryboardMaker_Click" IsEnabled="{Binding IsEnabled, ElementName=NewWorkspaceButton}" />
+                    <Button x:Name="MakeAccompanimentButton" Click="VocalSeparation_Click" Content="制作伴奏" ToolTip="为当前歌曲制作并关联伴奏；不替换歌曲或改变打轴。" />
+                    <Button x:Name="UndoProjectButton" Click="UndoProjectButton_Click" Content="撤销" />
+                    <Button x:Name="SaveWorkspaceButton"
                             Click="SaveWorkspaceButton_Click" Content="保存" IsEnabled="False" />
-                    <Button x:Name="OpenAudioButton" Visibility="Collapsed" Padding="12,7" Margin="4,2"
+                    <Button x:Name="OpenAudioButton" Visibility="Collapsed"
                             Click="OpenAudioButton_Click" Content="导入歌曲" IsEnabled="False" />
-                    <Button x:Name="ImportVideoButton" Visibility="Collapsed" Padding="12,7" Margin="4,2"
+                    <Button x:Name="ImportVideoButton" Visibility="Collapsed"
                             Click="ImportVideoButton_Click" Content="导入视频" IsEnabled="False" />
-                    <Button x:Name="ExportButton" Padding="12,7" Margin="4,2" Click="ExportButton_Click" Content="导出 MP4" IsEnabled="False" />
-                    <Button x:Name="CancelOperationButton" Padding="12,7" Margin="4,2" Click="CancelOperationButton_Click" Content="取消任务" IsEnabled="False" />
-                    <Button x:Name="PracticeRoomButton" Content="练歌房" Click="PracticeRoom_Click" Padding="12,7" Margin="4,2" ToolTip="打开独立练歌房，使用当前项目并支持麦克风监听" />
-                    <Button x:Name="RecoveryButton" Padding="12,7" Margin="4,2" Click="RecoveryButton_Click" Content="恢复未保存编辑" Visibility="Collapsed" />
+                    <Button x:Name="ExportButton" Click="ExportButton_Click" Content="导出 MP4" IsEnabled="False" />
+                    <Button x:Name="CancelOperationButton" Click="CancelOperationButton_Click" Content="取消任务" IsEnabled="False" />
+                    <Button x:Name="PracticeRoomButton" Content="练歌房" Click="PracticeRoom_Click" ToolTip="打开独立练歌房，使用当前项目并支持麦克风监听" />
+                    <Button x:Name="RecoveryButton" Click="RecoveryButton_Click" Content="恢复未保存编辑" Visibility="Collapsed" />
                 </WrapPanel>
-                <DockPanel>
+                </Border>
+                <DockPanel Margin="20,5,12,5" MinHeight="34">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="AiOpenButton" Click="AiOpen_Click" Padding="10,5" Margin="4,0"
                                 AutomationProperties.Name="AI 助手" ToolTip="打开 AI 助手">
@@ -71,21 +86,25 @@
                         </Button>
                         <Button x:Name="AiConfigurationButton" Content="AI 配置" Click="AiConfiguration_Click" Padding="12,7" Margin="4,0" />
                     </StackPanel>
-                    <Image Width="36" Height="36" DockPanel.Dock="Left" Margin="0,0,10,0"
-                           RenderOptions.BitmapScalingMode="HighQuality" ToolTip="莉拉OK! / Liraoke">
-                        <Image.Source><BitmapImage UriSource="/Liraoke;component/Assets/Liraoke.source.png" DecodePixelWidth="144" /></Image.Source>
-                    </Image>
-                <StackPanel>
-                    <TextBlock x:Name="ProjectTitleText" FontSize="16" FontWeight="SemiBold"
-                               Foreground="#34424D" Text="{x:Static local:AppBrand.DisplayName}" />
-                    <TextBlock x:Name="SourceText" Margin="0,4,12,0" Foreground="#687782"
-                               Text="请先新建或打开工作区" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="LiraOK" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
+                    <Border DockPanel.Dock="Left" Width="1" Height="22" Background="#838890" Margin="22,0,16,0" VerticalAlignment="Center" />
+                    <Button x:Name="WorkspaceSwitcher" HorizontalAlignment="Left" Background="Transparent" Padding="8,2"
+                            IsEnabled="{Binding IsEnabled, ElementName=OpenWorkspaceButton}" Click="OpenButtonMenu_Click" ToolTip="选择工作区">
+                        <Button.ContextMenu><ContextMenu>
+                            <MenuItem Header="新建工作区…" Click="NewWorkspaceButton_Click" />
+                            <MenuItem Header="打开工作区…" Click="OpenWorkspaceButton_Click" />
+                        </ContextMenu></Button.ContextMenu>
+                        <DockPanel>
+                            <Path DockPanel.Dock="Right" Data="M 0,0 L 5,5 L 10,0" Stroke="#30343B" StrokeThickness="1.5"
+                                  Margin="12,1,0,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ProjectTitleText" FontSize="20" Text="选择工作区" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </Button>
                 </DockPanel>
             </DockPanel>
         </Border>
 
-        <TabControl x:Name="EditorTabs" Grid.Row="1" Margin="12,8" Background="#FAFCFD" BorderThickness="0" SelectionChanged="EditorTabs_SelectionChanged">
+        <TabControl x:Name="EditorTabs" Grid.Row="1" Margin="12,8" Background="#F8F9FB" BorderThickness="0" SelectionChanged="EditorTabs_SelectionChanged">
           <TabItem x:Name="PreviewTab" Header="预览">
            <Grid Margin="0,10,0,0">
             <Grid.ColumnDefinitions>
@@ -95,15 +114,15 @@
                 <ColumnDefinition Width="6" />
                 <ColumnDefinition Width="350" MinWidth="310" />
             </Grid.ColumnDefinitions>
-            <Border Background="#FFFFFF" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="8" Padding="12">
+            <Border Background="#FFFFFF" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="5" Padding="12">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Text="项目素材" Foreground="#34424D" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <TextBlock Text="项目素材" Foreground="#202124" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
                         <WrapPanel><Button x:Name="SearchMusicButton" Click="SearchMusic_Click" Content="找歌" Margin="0,0,6,6" /><Button Click="OpenAudioButton_Click" Content="+ 歌曲" Margin="0,0,6,6" /><Button Click="ImportVideoButton_Click" Content="+ 视频" Margin="0,0,6,6" /><Button x:Name="ImportImageButton" Click="ImportImageButton_Click" Content="+ 图片" Margin="0,0,0,6" /></WrapPanel>
-                        <TextBlock Text="双击视频 / 图片加入时间轴" Foreground="#687782" FontSize="11" Margin="0,0,0,8" />
+                        <TextBlock Text="双击视频 / 图片加入时间轴" Foreground="#59616B" FontSize="11" Margin="0,0,0,8" />
                     </StackPanel>
                     <Button x:Name="RemoveMediaAssetButton" DockPanel.Dock="Bottom" Click="RemoveMediaAsset_Click" Content="移除选中素材" Margin="0,8,0,0" ToolTip="从项目中移除素材；正在使用的素材会先提示确认" />
-                    <ListBox x:Name="MediaLibraryList" Background="#FFFFFF" Foreground="#34424D" BorderThickness="0" MouseDoubleClick="MediaLibraryList_MouseDoubleClick">
+                    <ListBox x:Name="MediaLibraryList" Background="#FFFFFF" Foreground="#202124" BorderThickness="0" MouseDoubleClick="MediaLibraryList_MouseDoubleClick">
                         <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="4,7">
                             <Image Source="{Binding ThumbnailPath, Converter={StaticResource ThumbnailImageConverter}}" Height="60" Stretch="Uniform">
                                 <Image.Style><Style TargetType="Image"><Style.Triggers>
@@ -114,12 +133,12 @@
                                 <controls:MediaKindIcon Kind="{Binding Kind}" Width="20" Height="20" Margin="0,0,6,0" VerticalAlignment="Top" />
                                 <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
                             </DockPanel>
-                            <TextBlock Text="{Binding Details}" Foreground="#687782" FontSize="11" />
+                            <TextBlock Text="{Binding Details}" Foreground="#59616B" FontSize="11" />
                         </StackPanel></DataTemplate></ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
             </Border>
-            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="#FAFCFD" />
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="#F8F9FB" />
             <Grid Grid.Column="2">
               <ContentControl x:Name="PreviewMonitorHost" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" SizeChanged="PreviewMonitorHost_SizeChanged">
             <Border x:Name="SharedMonitor" Padding="0" CornerRadius="4" Background="Black" MouseLeftButtonDown="Monitor_MouseLeftButtonDown">
@@ -130,6 +149,7 @@
                                   IsMuted="True" Stretch="Uniform" MediaOpened="VideoPreview_MediaOpened"
                                   MediaFailed="VideoPreview_MediaFailed" />
                     <Image x:Name="StillImagePreview" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False" />
+                    <controls:StoryboardOverlay x:Name="StoryboardPreview" IsHitTestVisible="False" />
                     <controls:AudioVisualizationOverlay x:Name="AudioVisualizationPreview" IsHitTestVisible="False" Visibility="Collapsed" />
                     <controls:SubtitleOverlay x:Name="SubtitlePreview" IsHitTestVisible="False" />
                    </Grid>
@@ -146,8 +166,8 @@
             </Border>
               </ContentControl>
             </Grid>
-            <GridSplitter Grid.Column="3" Width="6" HorizontalAlignment="Stretch" Background="#FAFCFD" />
-            <Border x:Name="PreviewSettingsPanel" Grid.Column="4" Background="White" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="8" Padding="6">
+            <GridSplitter Grid.Column="3" Width="6" HorizontalAlignment="Stretch" Background="#F8F9FB" />
+            <Border x:Name="PreviewSettingsPanel" Grid.Column="4" Background="White" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="5" Padding="6">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <TabControl x:Name="PreviewInspectorTabs" TabStripPlacement="Left" Background="Transparent" BorderThickness="0"
@@ -167,7 +187,7 @@
                 <ScrollViewer x:Name="PreviewSettingsScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
                  <StackPanel x:Name="PreviewSections">
-                  <Border x:Name="AccompanimentSection" Background="#FFFBEF" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,10">
+                  <Border x:Name="AccompanimentSection" Background="#FFFCF3" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>
                       <TextBlock Text="生成伴奏" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                       <Button x:Name="InspectorMakeAccompanimentButton" Content="生成伴奏" Click="VocalSeparation_Click"
@@ -181,13 +201,13 @@
 
                     </StackPanel>
                   </Border>
-                  <Border x:Name="SongTitleSection" Background="#F1FAFE" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,10">
+                  <Border x:Name="SongTitleSection" Background="#F5F8FF" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>
                       <TextBlock Text="曲名显示" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                       <controls:SongTitleEditor x:Name="SongTitleEditor" />
                     </StackPanel>
                   </Border>
-                  <Border x:Name="VisualizationSection" Background="#FFFBEF" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,10">
+                  <Border x:Name="VisualizationSection" Background="#FFFCF3" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>
                       <TextBlock Text="可视化" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                     <CheckBox x:Name="AudioVisualizationCheck" Content="音频可视化" Margin="0,14,0,0" Click="AudioVisualization_Click" ToolTip="预览与导出一致，不影响打轴页。首次开启时准备本地缓存，各样式共用。" />
@@ -198,8 +218,9 @@
                         <ComboBoxItem Content="C · 居中白色频谱" Tag="CenterWhite" />
                         <ComboBoxItem Content="D · 自旋环形频谱" Tag="RotatingRing" />
                     </ComboBox>
-                    <TextBlock x:Name="AudioVisualizationStatusText" Text="默认关闭 · 可配合图片背景" Foreground="#687782" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <TextBlock x:Name="AudioVisualizationStatusText" Text="默认关闭 · 可配合图片背景" Foreground="#59616B" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" />
                     <TextBlock Text="MV 视觉风格" Margin="0,12,0,4" />
+                    <Button Content="编辑 Storyboard 脚本" Click="StoryboardEdit_Click" />
                     <ComboBox x:Name="LyricVisualCombo" AutomationProperties.Name="MV 视觉风格"
                               SelectionChanged="LyricVisual_Changed">
                       <ComboBoxItem Tag="None" Content="无" />
@@ -218,7 +239,7 @@
                     </WrapPanel>
                     </StackPanel>
                   </Border>
-                  <Border x:Name="RolesSection" Background="#F1FAFE" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,10">
+                  <Border x:Name="RolesSection" Background="#F5F8FF" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>
                       <TextBlock Text="角色控制" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                     <TextBlock Text="当前工程角色（顺序即合唱分色顺序）" TextWrapping="Wrap" Margin="0,5" />
@@ -234,11 +255,11 @@
                     <TextBlock Text="常用角色（跨工程）" Margin="0,14,0,5" />
                     <ComboBox x:Name="SavedRolesCombo" DisplayMemberPath="Name" />
                     <Button Content="加入当前工程" Click="ImportRolePreset_Click" Margin="0,5" />
-                    <TextBlock Text="合唱只显示一份歌词，按角色顺序从上到下分色；第一个角色决定字体与字号。在打轴页选择句子或演唱单元后分配角色。保存常用配置不会更改其他工程。" TextWrapping="Wrap" Foreground="#687782" Margin="0,8" />
+                    <TextBlock Text="合唱只显示一份歌词，按角色顺序从上到下分色；第一个角色决定字体与字号。在打轴页选择句子或演唱单元后分配角色。保存常用配置不会更改其他工程。" TextWrapping="Wrap" Foreground="#59616B" Margin="0,8" />
 
                     </StackPanel>
                   </Border>
-                  <Border x:Name="MetronomeSection" Visibility="Collapsed" Background="#FFFBEF" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,10">
+                  <Border x:Name="MetronomeSection" Visibility="Collapsed" Background="#FFFCF3" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>
                       <TextBlock Text="节拍器" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                     <DockPanel Margin="0,0,0,8">
@@ -248,7 +269,7 @@
                     <DockPanel Margin="0,0,0,8">
                         <Button x:Name="ApplyMetronomeButton" DockPanel.Dock="Right" Content="应用" Click="ApplyMetronome_Click" Padding="12,4" />
                         <Button x:Name="AutoInitializeMetronomeButton" Content="自动初始化" Click="AutoInitializeMetronome_Click"
-                            Background="#F2FAFD" Margin="0,0,6,0" Padding="8,4"
+                            Background="#EEF3FB" Margin="0,0,6,0" Padding="8,4"
                             ToolTip="离线分析歌曲的固定 BPM 和首拍偏移；生成候选后试听并点应用。" />
                     </DockPanel>
                     <DockPanel>
@@ -256,23 +277,23 @@
                             <Button Content="÷2" Click="HalveMetronomeBpm_Click" Padding="6,3" ToolTip="BPM 减半，仅修改草稿" />
                             <Button Content="×2" Click="DoubleMetronomeBpm_Click" Padding="6,3" Margin="3,0,0,0" ToolTip="BPM 加倍，仅修改草稿" />
                         </StackPanel>
-                        <TextBlock Text="BPM" Foreground="#687782" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="BPM" Foreground="#59616B" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <TextBox x:Name="MetronomeBpmText" Text="120" Width="70" HorizontalAlignment="Left" Padding="5,3" TextChanged="MetronomeTuningText_Changed" />
                     </DockPanel>
                     <controls:MetronomeValueWheel x:Name="MetronomeBpmWheel" Minimum="20" Maximum="400" Value="120"
                         Step="1" FineStep="0.1" Margin="0,5,0,8" ValueChanged="MetronomeTuningWheel_Changed"
                         AutomationProperties.Name="BPM 刻度滚轮" ToolTip="左右拖动或滚动鼠标：每格 1 BPM；按住 Shift 精调 0.1 BPM。修改后点应用。" />
                     <DockPanel>
-                        <TextBlock Text="首拍偏移（ms）" Foreground="#687782" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="首拍偏移（ms）" Foreground="#59616B" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <TextBox x:Name="MetronomeOffsetText" Text="0" MinWidth="68" Padding="5,3" TextChanged="MetronomeTuningText_Changed"
                             ToolTip="首拍在歌曲中的位置：正数延后首拍，负数表示首拍在歌曲开始之前。支持 -600000 至 600000 毫秒。" />
                     </DockPanel>
                     <controls:MetronomeValueWheel x:Name="MetronomeOffsetWheel" Minimum="-600000" Maximum="600000" Value="0"
                         Step="10" FineStep="1" Margin="0,5,0,0" ValueChanged="MetronomeTuningWheel_Changed"
                         AutomationProperties.Name="首拍偏移刻度滚轮" ToolTip="左右拖动或滚动鼠标：每格 10 毫秒；按住 Shift 精调 1 毫秒。修改后点应用。" />
-                    <TextBlock Text="拖动 / 滚轮调节 · Shift 精调" Foreground="#687782" FontSize="11" Margin="0,5,0,5" />
+                    <TextBlock Text="拖动 / 滚轮调节 · Shift 精调" Foreground="#59616B" FontSize="11" Margin="0,5,0,5" />
                     <DockPanel Margin="0,4,0,5">
-                        <TextBlock Text="吸附细分" Foreground="#687782" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="吸附细分" Foreground="#59616B" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <ComboBox x:Name="MetronomeSubdivisionCombo" SelectedIndex="0" SelectionChanged="MetronomeSubdivision_Changed"
                                   ToolTip="每一拍等分为若干格，只影响应用后的新打点；试听仍按整拍发声。">
                             <ComboBoxItem Content="整拍 · 每拍 1 格" Tag="1" />
@@ -285,23 +306,23 @@
                     </DockPanel>
                     <controls:MetronomeBeatPreview x:Name="MetronomeBeatGuide" Height="38"
                         ToolTip="草稿拍点示意：金色长线为整拍，蓝色短线为细分格；显示歌曲前两秒，点应用生效。" />
-                    <TextBlock x:Name="MetronomeDraftText" Text="参数已同步" Foreground="#687782" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0" />
+                    <TextBlock x:Name="MetronomeDraftText" Text="参数已同步" Foreground="#59616B" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0" />
                     <TextBlock x:Name="MetronomeStatusText" Text="未开启 · 自由打轴" Foreground="#92701F" FontSize="11" TextWrapping="Wrap" Margin="0,7,0,0" />
-                    <TextBlock x:Name="MetronomeAnalysisText" Text="离线估算固定节奏，结果请试听确认。" Foreground="#687782" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0" />
+                    <TextBlock x:Name="MetronomeAnalysisText" Text="离线估算固定节奏，结果请试听确认。" Foreground="#59616B" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0" />
 
                     </StackPanel>
                   </Border>
-                  <Border Background="#F8FAFC" CornerRadius="7" Padding="10">
+                  <Border Background="#F8FAFC" CornerRadius="4" Padding="10">
                     <StackPanel>                    <Expander Header="视频 / 图片片段" Margin="0,14,0,0" IsExpanded="False">
                       <StackPanel Margin="0,8,0,0">
                     <StackPanel DataContext="{Binding SelectedItem, ElementName=VideoGrid}">
-                        <TextBlock Text="{Binding Name, TargetNullValue=在时间轴上选择片段}" Foreground="#687782" TextWrapping="Wrap" Margin="0,0,0,8" />
-                        <TextBlock Text="时间轴开始（秒）" Foreground="#687782" /><TextBox Text="{Binding TimelineStartSeconds}" Padding="5,3" Margin="0,3,0,6" />
-                        <TextBlock Text="素材入点（秒，图片固定 0）" Foreground="#687782" /><TextBox Text="{Binding SourceStartSeconds}" IsEnabled="{Binding HasSourceTiming}" Padding="5,3" Margin="0,3,0,6" />
-                        <TextBlock Text="片段时长（秒）" Foreground="#687782" /><TextBox Text="{Binding DurationSeconds}" Padding="5,3" Margin="0,3,0,8" />
+                        <TextBlock Text="{Binding Name, TargetNullValue=在时间轴上选择片段}" Foreground="#59616B" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <TextBlock Text="时间轴开始（秒）" Foreground="#59616B" /><TextBox Text="{Binding TimelineStartSeconds}" Padding="5,3" Margin="0,3,0,6" />
+                        <TextBlock Text="素材入点（秒，图片固定 0）" Foreground="#59616B" /><TextBox Text="{Binding SourceStartSeconds}" IsEnabled="{Binding HasSourceTiming}" Padding="5,3" Margin="0,3,0,6" />
+                        <TextBlock Text="片段时长（秒）" Foreground="#59616B" /><TextBox Text="{Binding DurationSeconds}" Padding="5,3" Margin="0,3,0,8" />
                         <CheckBox Content="视频原声静音" IsChecked="{Binding IsMuted}" IsEnabled="{Binding HasSourceTiming}" Margin="0,0,0,8" />
                     </StackPanel>
-                    <Button Click="ApplyVideoEditsButton_Click" Content="应用片段修改" Background="#F2FAFD" Margin="0,0,0,6" />
+                    <Button Click="ApplyVideoEditsButton_Click" Content="应用片段修改" Background="#EEF3FB" Margin="0,0,0,6" />
                     <WrapPanel><Button Click="DuplicateVideoButton_Click" Content="复制" Margin="0,0,6,0" /><Button Click="DeleteVideoButton_Click" Content="删除" /></WrapPanel>
                       </StackPanel>
                     </Expander>
@@ -318,7 +339,7 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="340" /></Grid.ColumnDefinitions>
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Border Background="#FFFFFF" BorderBrush="#DDEBF1" BorderThickness="1" CornerRadius="8" Padding="12">
+                <Border Background="#FFFFFF" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="5" Padding="12">
                   <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="4*" /><RowDefinition Height="*" MinHeight="78" /></Grid.RowDefinitions>
                     <StackPanel>
@@ -330,7 +351,7 @@
                                 <Button Content="续录未完成" Click="ContinueUnfinishedRecording_Click" Padding="8,3" Margin="0,0,4,0" />
                                 <Button Content="从浏览句重录" Click="RecordFromBrowsedLine_Click" Padding="8,3" ToolTip="显式重录：应用后替换本次录制句子的已有时间" />
                             </WrapPanel>
-                            <TextBlock x:Name="RecordingBrowseText" Foreground="#687782" VerticalAlignment="Center" Text="全部歌词 · 滚轮浏览" />
+                            <TextBlock x:Name="RecordingBrowseText" Foreground="#59616B" VerticalAlignment="Center" Text="全部歌词 · 滚轮浏览" />
                         </DockPanel>
 
                         <Border x:Name="AsrPanel" Visibility="Collapsed" Background="#FFFCF2" BorderBrush="#EFE3B9" BorderThickness="1" CornerRadius="5" Padding="6" Margin="0,2,0,5">
@@ -361,12 +382,12 @@
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewMouseWheel="RecordingLyrics_MouseWheel">
                      <StackPanel>
                         <DockPanel><Button x:Name="SelectCurrentLineButton" Content="整句" DockPanel.Dock="Left" Click="SelectRecordingLine_Click" Padding="5,1" Margin="0,3,6,2" />
-                        <TextBlock x:Name="CurrentRecordingLabel" Text="当前句" Foreground="#687782" FontSize="11" Margin="0,5,0,2" /></DockPanel>
+                        <TextBlock x:Name="CurrentRecordingLabel" Text="当前句" Foreground="#59616B" FontSize="11" Margin="0,5,0,2" /></DockPanel>
                         <ScrollViewer x:Name="CurrentLineScroll" PreviewMouseWheel="RecordingLyrics_MouseWheel" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" CanContentScroll="False">
                             <controls:RecordingLyricLine x:Name="CurrentRecordingLine" />
                         </ScrollViewer>
                         <DockPanel><Button x:Name="SelectNextLineButton" Content="整句" DockPanel.Dock="Left" Click="SelectRecordingLine_Click" Padding="5,1" Margin="0,3,6,2" />
-                        <TextBlock x:Name="NextRecordingLabel" Text="下一句" Foreground="#687782" FontSize="11" Margin="0,5,0,2" /></DockPanel>
+                        <TextBlock x:Name="NextRecordingLabel" Text="下一句" Foreground="#59616B" FontSize="11" Margin="0,5,0,2" /></DockPanel>
                         <ScrollViewer x:Name="NextLineScroll" PreviewMouseWheel="RecordingLyrics_MouseWheel" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" CanContentScroll="False">
                             <controls:RecordingLyricLine x:Name="NextRecordingLine" />
                         </ScrollViewer>
@@ -379,9 +400,9 @@
                         <StackPanel x:Name="QuickEditPanel" Visibility="Collapsed" Margin="0,2,0,6">
                             <TextBlock x:Name="QuickEditHint" Foreground="#5D707B" TextWrapping="Wrap" FontSize="11" />
                             <WrapPanel>
-                                <TextBlock Text="原文" Foreground="#34424D" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="原文" Foreground="#202124" VerticalAlignment="Center" Margin="0,0,6,0" />
                                 <TextBox x:Name="QuickEditText" Width="150" Padding="4" Margin="0,3,10,0" GotKeyboardFocus="QuickEdit_GotKeyboardFocus" />
-                                <TextBlock Text="当前单元读音" Foreground="#34424D" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="当前单元读音" Foreground="#202124" VerticalAlignment="Center" Margin="0,0,6,0" />
                                 <TextBox x:Name="QuickEditReading" Width="130" Padding="4" Margin="0,3,10,0" GotKeyboardFocus="QuickEdit_GotKeyboardFocus" />
                                 <Button Content="应用修改" Click="QuickEditApply_Click" Padding="8,4" Margin="0,3,6,0" />
                                 <Button Content="收起" Click="QuickEditClose_Click" Padding="8,4" Margin="0,3,0,0" />
@@ -418,8 +439,8 @@
                     <Button Click="ApplyCurrentMarkersButton_Click" Content="结束本句 / 应用（Enter）" Background="#F0F9FD" Margin="0,0,6,4" />
                 </WrapPanel>
             </Grid>
-            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="#FAFCFD" />
-            <Border Grid.Column="2" Padding="14" CornerRadius="8" Background="#FFFFFF" BorderBrush="#EFE8D4" BorderThickness="1">
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="#F8F9FB" />
+            <Border Grid.Column="2" Padding="14" CornerRadius="5" Background="#FFFFFF" BorderBrush="#DFE2E7" BorderThickness="1">
               <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
                     <ContentControl x:Name="RecordingMonitorHost" Height="174" Margin="0,0,0,12" />
@@ -436,29 +457,29 @@
                     <GroupBox Header="角色分配" Margin="0,0,0,12">
                      <StackPanel x:Name="RecordingRolePanel" Margin="7">
                       <TextBlock x:Name="RoleSelectionText" Text="未选择时作用于浏览句" TextWrapping="Wrap" />
-                      <TextBlock Text="点“整句”或单元选择 · Ctrl 增减 / Shift 连选" Foreground="#687782" FontSize="11" TextWrapping="Wrap" Margin="0,4" />
+                      <TextBlock Text="点“整句”或单元选择 · Ctrl 增减 / Shift 连选" Foreground="#59616B" FontSize="11" TextWrapping="Wrap" Margin="0,4" />
                       <WrapPanel x:Name="RoleAssignmentChoices" />
                       <WrapPanel Margin="0,6,0,0">
                        <Button Content="应用角色" Click="AssignRoles_Click" Margin="0,0,5,4" />
                        <Button Content="恢复整句角色" Click="InheritRoles_Click" Margin="0,0,0,4" />
                       </WrapPanel>
-                      <TextBlock Text="不勾选任何角色 = 标准样式；多选时暂停单字编辑。" FontSize="11" Foreground="#687782" TextWrapping="Wrap" />
+                      <TextBlock Text="不勾选任何角色 = 标准样式；多选时暂停单字编辑。" FontSize="11" Foreground="#59616B" TextWrapping="Wrap" />
                      </StackPanel>
                     </GroupBox>
 
-                    <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#34424D" Text="卡拉 OK 打轴 · 空格记录下一个演唱单元" TextWrapping="Wrap" />
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#202124" Text="卡拉 OK 打轴 · 空格记录下一个演唱单元" TextWrapping="Wrap" />
                     <StackPanel Margin="0,10,0,6">
                         <ComboBox x:Name="TapModeCombo" SelectedIndex="1" Margin="0,0,0,8" SelectionChanged="TapModeCombo_SelectionChanged" DropDownClosed="RecordingSelector_DropDownClosed"><ComboBoxItem Content="逐行入口（辅助模式）" /><ComboBoxItem Content="逐字 / 英文单词 / 日语音节（默认）" /></ComboBox>
                         <Button Padding="10,6" Margin="0,0,0,8" Click="AnnotateJapaneseButton_Click" Content="准备语言 / 读音（保留已确认打点）" />
                         <ComboBox x:Name="RecordingLineCombo" DisplayMemberPath="PrimaryText" SelectionChanged="RecordingLineCombo_SelectionChanged" DropDownClosed="RecordingSelector_DropDownClosed" Margin="0,0,0,8" ToolTip="当前打轴句；手动选择可从该句重录。点击“续录未完成”恢复自动续录。" />
                         <TextBlock Text="输入补偿（毫秒，负数提前）" Foreground="#5D707B" />
                         <TextBox x:Name="InputOffsetText" Text="0" Margin="0,4,0,0" />
-                        <TextBlock Text="下列仅为本次待应用打点；已应用进度见歌词区。" Foreground="#687782" TextWrapping="Wrap" FontSize="11" Margin="0,6,0,0" />
+                        <TextBlock Text="下列仅为本次待应用打点；已应用进度见歌词区。" Foreground="#59616B" TextWrapping="Wrap" FontSize="11" Margin="0,6,0,0" />
                     </StackPanel>
                     <ListBox x:Name="MarkerList" Height="110" Margin="0,6" ToolTip="这里只列本次尚未应用的打点；已应用时间保存在项目中，在歌词格及下方时间轴查看。"
                              SelectionChanged="MarkerList_SelectionChanged"
-                             Background="#FFFFFF" Foreground="#34424D"
-                             BorderBrush="#DDE6EA" FontFamily="Consolas" FontSize="15" />
+                             Background="#FFFFFF" Foreground="#202124"
+                             BorderBrush="#DFE2E7" FontFamily="Consolas" FontSize="15" />
                     <StackPanel>
                         <WrapPanel Margin="0,0,0,8">
                             <TextBox x:Name="MarkerTimeText" Width="85" Text="0" Margin="0,0,6,0" />
@@ -495,8 +516,8 @@
                 <Button Padding="12,7" Margin="4" Click="SearchLyricsButton_Click" Content="联网搜索歌词" Background="#F0F9FD" />
                 <Button Padding="12,7" Margin="4" Click="AddSourceLyric_Click" Content="新增歌词行" />
                 <Button Padding="12,7" Margin="4" Click="GoToRecordingLyrics_Click" Content="到打轴页编辑选中句 →" />
-                <TextBlock Text="双击一行修改原文；右键可复制整行、在行前 / 行后插入。读音与分组在打轴页精修。" Foreground="#687782" Margin="8" VerticalAlignment="Center" />
-                <TextBlock x:Name="LyricSourceText" Foreground="#687782" Margin="8" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="600" />
+                <TextBlock Text="双击一行修改原文；右键可复制整行、在行前 / 行后插入。读音与分组在打轴页精修。" Foreground="#59616B" Margin="8" VerticalAlignment="Center" />
+                <TextBlock x:Name="LyricSourceText" Foreground="#59616B" Margin="8" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="600" />
               </WrapPanel>
               <DataGrid x:Name="LyricsGrid" Grid.Row="1" Margin="12,0,12,12"
                         AutoGenerateColumns="False" CanUserAddRows="False" CanUserSortColumns="False"
@@ -581,7 +602,7 @@
                   <DataGridCheckBoxColumn Header="静音" Binding="{Binding IsMuted}" Width="80" />
                 </DataGrid.Columns>
               </DataGrid>
-              <TextBlock Grid.Row="2" Margin="16" Foreground="#687782" TextWrapping="Wrap"
+              <TextBlock Grid.Row="2" Margin="16" Foreground="#59616B" TextWrapping="Wrap"
                          Text="视频片段共用一条轨道，不能相互重叠；原声随片段移动，可单独静音。" />
             </Grid>
           </TabItem>
@@ -593,13 +614,13 @@
                           Width="320" HorizontalAlignment="Left" Margin="0,0,0,12" />
                 <TextBlock Foreground="#5D707B" TextWrapping="Wrap" Margin="0,0,0,16"
                            Text="底部双句布局：左上与右下交替，字幕区域随字号向上扩展，不再限制为下方 30%。日语默认在汉字上方标假名；开启罗马音后替代假名注音。" />
-                <CheckBox x:Name="StyleShowRomajiCheckBox" Content="显示日语罗马音（替代汉字假名注音，与打轴页同步）" Foreground="#34424D" Margin="0,0,0,14"
+                <CheckBox x:Name="StyleShowRomajiCheckBox" Content="显示日语罗马音（替代汉字假名注音，与打轴页同步）" Foreground="#202124" Margin="0,0,0,14"
                           Checked="ShowRomanizationChanged" Unchecked="ShowRomanizationChanged" />
                 <WrapPanel>
                   <StackPanel Width="360" HorizontalAlignment="Left" Margin="0,0,20,14">
-                    <TextBlock Foreground="#34424D" Text="字幕预设" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="字幕预设" Margin="0,0,0,6" />
                     <ComboBox x:Name="SubtitlePresetCombo" DisplayMemberPath="Name" Padding="8" SelectionChanged="SubtitlePresetCombo_SelectionChanged" />
-                    <TextBlock Foreground="#687782" TextWrapping="Wrap" Margin="0,6,0,0" Text="内置预设只改配色和描边；我的样式恢复全部参数。选择后可继续精调，点击“应用字幕样式”生效。" />
+                    <TextBlock Foreground="#59616B" TextWrapping="Wrap" Margin="0,6,0,0" Text="内置预设只改配色和描边；我的样式恢复全部参数。选择后可继续精调，点击“应用字幕样式”生效。" />
                   </StackPanel>
                   <Button x:Name="ApplySubtitleStyleButton" VerticalAlignment="Top" Margin="0,20,0,14" Padding="20,8" Click="ApplySubtitleStyleButton_Click" Content="应用字幕样式" />
                   <Button x:Name="SaveEditedRoleButton" VerticalAlignment="Top" Margin="8,20,0,14" Padding="20,8"
@@ -611,66 +632,66 @@
                     <Button x:Name="SaveUserStyleButton" Content="保存为我的样式" Click="SaveUserStyle_Click" Margin="0,0,8,6" Padding="12,8" />
                     <Button x:Name="DeleteUserStyleButton" Content="删除所选样式" Click="DeleteUserStyle_Click" IsEnabled="False" Margin="0,0,0,6" Padding="12,8" />
                 </WrapPanel>
-                <TextBlock x:Name="UserPreferenceStatusText" Foreground="#687782" TextWrapping="Wrap" Margin="0,0,0,14" />
+                <TextBlock x:Name="UserPreferenceStatusText" Foreground="#59616B" TextWrapping="Wrap" Margin="0,0,0,14" />
                 <WrapPanel>
                   <StackPanel Width="240" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="字体（输入名称搜索本机字体）" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="字体（输入名称搜索本机字体）" Margin="0,0,0,6" />
                     <ComboBox x:Name="SubtitleFontText" Text="Yu Gothic UI" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" MaxDropDownHeight="280" Padding="8" DropDownOpened="SubtitleFontText_DropDownOpened" />
                   </StackPanel>
                   <StackPanel Width="160" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="主歌词字号（1080p）" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="主歌词字号（1080p）" Margin="0,0,0,6" />
                     <TextBox x:Name="PrimaryFontSizeText" Text="64" Padding="8" />
                   </StackPanel>
                   <StackPanel Width="160" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="辅助行字号（1080p）" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="辅助行字号（1080p）" Margin="0,0,0,6" />
                     <TextBox x:Name="AnnotationFontSizeText" Text="28" Padding="8" />
                   </StackPanel>
                 </WrapPanel>
-                <TextBlock x:Name="SubtitleFontStatusText" Foreground="#687782" TextWrapping="Wrap" Margin="0,0,0,12" />
+                <TextBlock x:Name="SubtitleFontStatusText" Foreground="#59616B" TextWrapping="Wrap" Margin="0,0,0,12" />
                 <WrapPanel>
                   <StackPanel Width="240" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="未唱 · 文字颜色" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="未唱 · 文字颜色" Margin="0,0,0,6" />
                     <controls:ColorField x:Name="InactiveColorText" Text="#FFFFFFFF" />
                   </StackPanel>
                   <StackPanel Width="240" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="已唱 · 文字颜色" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="已唱 · 文字颜色" Margin="0,0,0,6" />
                     <controls:ColorField x:Name="ActiveColorText" Text="#FFFFD54F" />
                   </StackPanel>
                   <StackPanel Width="240" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="未唱 · 描边颜色" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="未唱 · 描边颜色" Margin="0,0,0,6" />
                     <controls:ColorField x:Name="OutlineColorText" Text="#FF24465F" />
                   </StackPanel>
                   <StackPanel Width="240" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="已唱 · 描边颜色（空白为沿用）" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="已唱 · 描边颜色（空白为沿用）" Margin="0,0,0,6" />
                     <controls:ColorField x:Name="ActiveOutlineColorText" Text="#FFFFFFFF" AllowEmpty="True" FallbackText="{Binding Text, ElementName=OutlineColorText}" />
                   </StackPanel>
                 </WrapPanel>
                 <WrapPanel>
                   <StackPanel Width="160" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="描边宽度（1080p）" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="描边宽度（1080p）" Margin="0,0,0,6" />
                     <TextBox x:Name="OutlineWidthText" Text="3" Padding="8" />
                   </StackPanel>
                   <StackPanel Width="160" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="阴影偏移（1080p）" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="阴影偏移（1080p）" Margin="0,0,0,6" />
                     <TextBox x:Name="ShadowOffsetText" Text="2" Padding="8" />
                   </StackPanel>
                   <StackPanel Width="160" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="辅助行间距（1080p）" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="辅助行间距（1080p）" Margin="0,0,0,6" />
                     <TextBox x:Name="LineGapText" Text="8" Padding="8" />
                   </StackPanel>
                   <StackPanel Width="160" Margin="0,0,20,12">
-                    <TextBlock Foreground="#34424D" Text="区域边距（画面宽度 %）" Margin="0,0,0,6" />
+                    <TextBlock Foreground="#202124" Text="区域边距（画面宽度 %）" Margin="0,0,0,6" />
                     <TextBox x:Name="RegionMarginText" Text="4" Padding="8" />
                   </StackPanel>
                 </WrapPanel>
-                <TextBlock Foreground="#687782" TextWrapping="Wrap" Text="点击色块打开调色盘；可复制 / 粘贴 #RRGGBB 或 #AARRGGBB 色号（AA 为透明度，也可省略 #），棋盘底纹表示透明度。字号按短边 1080p 缩放；仅当歌词超出画面宽度或两句无法放入整幅画面时自动缩小。全局样式独立于工程保存。" Margin="0,0,0,12" />
+                <TextBlock Foreground="#59616B" TextWrapping="Wrap" Text="点击色块打开调色盘；可复制 / 粘贴 #RRGGBB 或 #AARRGGBB 色号（AA 为透明度，也可省略 #），棋盘底纹表示透明度。字号按短边 1080p 缩放；仅当歌词超出画面宽度或两句无法放入整幅画面时自动缩小。全局样式独立于工程保存。" Margin="0,0,0,12" />
               </StackPanel>
             </ScrollViewer>
           </TabItem>
         </TabControl>
 
         <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" Background="#DFE9EE" ResizeDirection="Rows" />
-        <Border Grid.Row="3" Margin="12,0,12,12" Padding="10" CornerRadius="8" Background="#FFFFFF" BorderBrush="#DDEBF1" BorderThickness="1">
+        <Border Grid.Row="3" Margin="12,0,12,12" Padding="10" CornerRadius="5" Background="#FFFFFF" BorderBrush="#DFE2E7" BorderThickness="1">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -684,27 +705,27 @@
                                Foreground="#527765" Text="时钟：等待音频设备" />
                     <Button x:Name="PlayPauseButton" Click="PlayPauseButton_Click" Content="播放" IsEnabled="False" Background="#F0F9FD" MinWidth="88" />
                     <Button Click="GoToStartButton_Click" Content="回到起点" Margin="6,0" />
-                    <TextBlock x:Name="TransportPositionText" Text="00:00.000" Foreground="#34424D" FontFamily="Consolas" VerticalAlignment="Center" Margin="6,0" />
+                    <TextBlock x:Name="TransportPositionText" Text="00:00.000" Foreground="#202124" FontFamily="Consolas" VerticalAlignment="Center" Margin="6,0" />
                     <ComboBox x:Name="PlaybackRateCombo" Width="80" SelectedIndex="2" Margin="12,0" SelectionChanged="PlaybackRateCombo_SelectionChanged">
                         <ComboBoxItem Content="0.5×" Tag="0.5" /><ComboBoxItem Content="0.75×" Tag="0.75" /><ComboBoxItem Content="1×" Tag="1" />
                     </ComboBox>
                     <ProgressBar x:Name="OperationProgress" Maximum="100" Height="16" Margin="12,0" />
                   </DockPanel>
                   <WrapPanel x:Name="ExportFormatPanel" Grid.Row="1" Margin="0,6,0,0">
-                    <TextBlock Foreground="#687782" Text="画幅比例" VerticalAlignment="Center" />
+                    <TextBlock Foreground="#59616B" Text="画幅比例" VerticalAlignment="Center" />
                     <ComboBox x:Name="ExportAspectRatioCombo" Width="112" SelectedIndex="0" Margin="8,0,14,0" IsEnabled="False" SelectionChanged="ExportFormatCombo_SelectionChanged">
                         <ComboBoxItem Content="16:9 · 横屏" /><ComboBoxItem Content="4:3 · 横屏" />
                         <ComboBoxItem Content="1:1 · 方形" /><ComboBoxItem Content="9:16 · 竖屏" />
                     </ComboBox>
-                    <TextBlock Foreground="#687782" Text="分辨率" VerticalAlignment="Center" />
+                    <TextBlock Foreground="#59616B" Text="分辨率" VerticalAlignment="Center" />
                     <ComboBox x:Name="ExportResolutionCombo" Width="90" SelectedIndex="0" Margin="8,0,14,0" IsEnabled="False" SelectionChanged="ExportFormatCombo_SelectionChanged">
                         <ComboBoxItem Content="1080p" /><ComboBoxItem Content="720p" />
                     </ComboBox>
-                    <TextBlock Foreground="#687782" Text="帧率" VerticalAlignment="Center" />
+                    <TextBlock Foreground="#59616B" Text="帧率" VerticalAlignment="Center" />
                     <ComboBox x:Name="ExportFrameRateCombo" Width="90" SelectedIndex="1" Margin="8,0,14,0" IsEnabled="False" SelectionChanged="ExportFormatCombo_SelectionChanged">
                         <ComboBoxItem Content="24 fps" /><ComboBoxItem Content="30 fps" /><ComboBoxItem Content="60 fps" />
                     </ComboBox>
-                    <TextBlock x:Name="ExportDimensionsText" Text="1920 × 1080" Foreground="#687782" VerticalAlignment="Center" ToolTip="预览与导出使用相同画幅；图片等比例铺满并居中裁切。" />
+                    <TextBlock x:Name="ExportDimensionsText" Text="1920 × 1080" Foreground="#59616B" VerticalAlignment="Center" ToolTip="预览与导出使用相同画幅；图片等比例铺满并居中裁切。" />
                   </WrapPanel>
                   <WrapPanel x:Name="WorkAreaPanel" Grid.Row="2" Margin="0,6,0,0" IsEnabled="False"
                              ToolTip="只裁切成片范围，不删除素材或歌词打点；打轴页保留完整歌曲。起止位置使用原时间轴秒数，修改后点击应用裁切。">
@@ -717,13 +738,13 @@
                     <Button Content="当前位置设为终点" Click="WorkAreaEndHere_Click" Padding="6,4" Margin="0,0,10,0" />
                     <Button Content="应用裁切" Click="ApplyWorkArea_Click" Padding="8,4" Margin="0,0,6,0" />
                     <Button Content="恢复全长" Click="ResetWorkArea_Click" Padding="8,4" Margin="0,0,10,0" />
-                    <TextBlock x:Name="WorkAreaDurationText" Text="成片 0 秒" Foreground="#687782" VerticalAlignment="Center" />
+                    <TextBlock x:Name="WorkAreaDurationText" Text="成片 0 秒" Foreground="#59616B" VerticalAlignment="Center" />
                   </WrapPanel>
                 </Grid>
                 <Grid Grid.Row="1" Margin="0,8,0,0">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <DockPanel>
-                        <TextBlock x:Name="TimelineModeText" Text="时间轴 · 歌曲 / 视频 / 字幕" Foreground="#34424D" VerticalAlignment="Center" Margin="4,0,12,0" />
+                        <TextBlock x:Name="TimelineModeText" Text="时间轴 · 歌曲 / 视频 / 字幕" Foreground="#202124" VerticalAlignment="Center" Margin="4,0,12,0" />
                         <WrapPanel x:Name="ClipToolsPanel">
                             <Button Click="SplitSelectedClipButton_Click" Content="分割（Ctrl+B）" Margin="0,0,6,0" Padding="10,4" />
                             <Button Click="DeleteVideoButton_Click" Content="删除（Del）" Margin="0,0,6,0" Padding="10,4" />
@@ -740,13 +761,13 @@
                     </ScrollViewer>
                 </Grid>
                     <TextBlock x:Name="StatusText" Grid.Row="2" Margin="0,6,0,0"
-                               Foreground="#687782" TextWrapping="Wrap"
+                               Foreground="#59616B" TextWrapping="Wrap"
                                Text="空格播放 / 暂停 · 拖动视频片段移动，拖边缘裁切 · 滚轮缩放，Shift+滚轮平移" />
             </Grid>
         </Border>
         <Canvas x:Name="AiOverlayLayer" Grid.RowSpan="4" Panel.ZIndex="100" ClipToBounds="True">
             <controls:AiChatPanel x:Name="AssistantPanel" Visibility="Collapsed" Width="350" Height="400" />
-            <Button x:Name="AiFloatingButton" Width="144" Height="120" Padding="0" Background="Transparent" BorderThickness="0"
+            <Button x:Name="AiFloatingButton" Canvas.Right="20" Canvas.Bottom="16" Width="144" Height="120" Padding="0" Background="Transparent" BorderThickness="0"
                     AutomationProperties.Name="莉拉，展开或收起 AI 对话框" ToolTip="单击展开 / 收起 AI 对话框；拖动可在客户端内移动" Click="AiPetToggle_Click"
                     PreviewMouseLeftButtonDown="AiFloating_MouseDown" PreviewMouseMove="AiFloating_MouseMove"
                     PreviewMouseLeftButtonUp="AiFloating_MouseUp" LostMouseCapture="AiFloating_LostCapture">
@@ -755,7 +776,7 @@
                         <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="PetFocus" Property="BorderBrush" Value="#8DC5D7" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="PetFocus" Property="BorderBrush" Value="#2875EE" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate></Button.Template>
                 <controls:AiPetImage x:Name="AiPet" />

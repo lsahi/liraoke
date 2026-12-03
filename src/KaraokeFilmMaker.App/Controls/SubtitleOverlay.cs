@@ -13,6 +13,7 @@ public sealed class SubtitleOverlay : FrameworkElement
     private ProjectTime _time;
     public bool UseProjectLyricVisuals { get; set; } = true;
 
+
     public void Update(KaraokeProject? project, ProjectTime time)
     {
         if (ReferenceEquals(_project, project) && _time == time)
@@ -21,6 +22,7 @@ public sealed class SubtitleOverlay : FrameworkElement
         }
 
         _project = project;
+
         _time = time;
         InvalidateVisual();
     }

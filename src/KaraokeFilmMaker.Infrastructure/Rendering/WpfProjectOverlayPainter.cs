@@ -13,9 +13,11 @@ public sealed class WpfProjectOverlayPainter
     private readonly WpfSongTitlePainter _title = new();
     private readonly WpfMvLyricPainter _mv = new();
 
+
     public void Draw(DrawingContext context, KaraokeProject project, ProjectTime time,
         double width, double height, bool practiceRoom = false)
     {
+
         if (!practiceRoom && project.LyricVisualStyle != LyricVisualStyle.None)
         {
             var scene = _scenes.BuildMvScene(project, time);

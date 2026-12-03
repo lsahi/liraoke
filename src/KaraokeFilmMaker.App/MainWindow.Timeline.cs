@@ -189,6 +189,7 @@ public partial class MainWindow
     {
         if (!IsPreviewMode) { return; }
         RefreshAudioVisualizationPreview(position);
+        StoryboardPreview.Update(_workspace?.Project.StoryboardScript, _workspace?.RootPath, position);
         SubtitlePreview.Update(_workspace?.Project, position);
     }
 

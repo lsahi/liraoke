@@ -138,6 +138,10 @@ public sealed class WorkspaceService(
 
             if (kind == MediaKind.Audio)
             {
+                if (masterAudioId is null && clips.Count == 1 && clips[0].TimelineStart == ProjectTime.Zero
+                    && clips[0].Duration == VideoTimelineService.DefaultImageDuration
+                    && assets.Any(a => a.Id == clips[0].MediaAssetId && a.Kind == MediaKind.Image))
+                    clips[0] = clips[0] with { Duration = metadata.Duration };
                 masterAudioId = asset.Id;
             }
             else if (kind is MediaKind.Video or MediaKind.Image)
@@ -156,7 +160,9 @@ public sealed class WorkspaceService(
                     asset.Id,
                     TimelineStart: timelineStart,
                     SourceStart: ProjectTime.Zero,
-                    Duration: kind == MediaKind.Image ? VideoTimelineService.DefaultImageDuration : metadata.Duration,
+                    Duration: kind == MediaKind.Image
+                        ? (clips.Count == 0 ? assets.FirstOrDefault(a => a.Id == masterAudioId)?.Duration : null) ?? VideoTimelineService.DefaultImageDuration
+                        : metadata.Duration,
                     IsMuted: !isSongVideo));
             }
 
