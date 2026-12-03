@@ -36,7 +36,7 @@ public sealed class LightUiTests
             Assert.Equal(4, tabs.Items.Cast<TabItem>().Count(tab => tab.Visibility == Visibility.Visible));
             Assert.Null(window.FindName("InspectorTrackText"));
             Assert.Equal(Colors.Black, ((SolidColorBrush)((Border)window.FindName("SharedMonitor")).Background).Color);
-            Assert.Equal(Color.FromRgb(250, 252, 253), ((SolidColorBrush)((Grid)window.Content).Background).Color);
+            Assert.Equal(Color.FromRgb(248, 249, 251), ((SolidColorBrush)((Grid)window.Content).Background).Color);
             Assert.Contains("StartDisplay", ((System.Windows.Data.Binding)((DataGridTextColumn)((DataGrid)window.FindName("LyricsGrid")).Columns[2]).Binding).Path.Path);
             var content = (FrameworkElement)window.Content;
             foreach (var size in new[] { new Size(1440, 940), new Size(1100, 760) })
