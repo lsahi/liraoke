@@ -1,0 +1,28 @@
+<Window x:Class="StoryboardMaker.Editor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:StoryboardMaker" Title="Storyboard Maker" Width="1160" Height="720" MinWidth="850" MinHeight="520" Background="#F8F9FB" Foreground="#202124" FontFamily="Segoe UI Variable Text, Microsoft YaHei UI, Segoe UI">
+<Window.Resources>
+<DataTemplate x:Key="ObjectRow">
+<DockPanel Width="208" Margin="1,2"><Border DockPanel.Dock="Left" Width="78" Height="40" Background="#272D39" Margin="0,0,7,0"><Image Source="{Binding Thumbnail}" Stretch="Uniform"/></Border>
+<StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/><TextBlock Text="{Binding TimeLabel}" Foreground="#586172" FontSize="11"/></StackPanel></DockPanel>
+</DataTemplate>
+<Style TargetType="Button" BasedOn="{StaticResource LiraButtonStyle}"><Setter Property="Padding" Value="10,5"/><Setter Property="Margin" Value="2"/></Style>
+<Style TargetType="TextBox" BasedOn="{StaticResource LiraInputStyle}"><Setter Property="Padding" Value="5"/><Setter Property="Margin" Value="0,3,0,9"/></Style>
+</Window.Resources>
+<DockPanel Margin="12">
+<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+<Button Click="OpenAssistant">AI 助手</Button><Button Click="Open">打开场景</Button><Button Click="Save">保存场景…</Button><Separator/><Button Click="AddImage">添加图片</Button><Button Click="AddText">添加文字</Button><Button Click="AddAudio">选择歌曲</Button><Button Click="ImportProject">导入 .lrn / .osz</Button><Button Click="ImportFolder">导入 osu! 歌曲文件夹</Button>
+</StackPanel>
+<StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+<DockPanel Margin="0,2,0,4"><TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontWeight="Bold" Text="素材时间轴"/><ComboBox DockPanel.Dock="Left" x:Name="TimeRange" Margin="14,0" Width="90" SelectedIndex="1" SelectionChanged="RangeChanged"><ComboBoxItem>2 秒</ComboBoxItem><ComboBoxItem>10 秒</ComboBoxItem><ComboBoxItem>30 秒</ComboBoxItem><ComboBoxItem>全曲</ComboBoxItem></ComboBox><TextBlock x:Name="ActiveNames" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
+<ScrollViewer Height="124" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="#F8FAFC"><local:CueTimeline x:Name="Timeline" HorizontalAlignment="Stretch"/></ScrollViewer>
+<Slider x:Name="Seek" Maximum="10" ValueChanged="SeekChanged"/>
+<StackPanel Orientation="Horizontal"><Button Click="Play" x:Name="PlayButton">播放</Button><CheckBox x:Name="Loop" VerticalAlignment="Center" Margin="12,0">循环选中对象</CheckBox><TextBlock x:Name="Clock" VerticalAlignment="Center" FontFamily="Consolas"/></StackPanel>
+</StackPanel>
+<DockPanel Width="252" DockPanel.Dock="Left" Margin="0,0,8,0"><TextBlock DockPanel.Dock="Top" Margin="4,6" FontWeight="Bold">场景对象</TextBlock>
+<WrapPanel DockPanel.Dock="Bottom"><Button Click="Forward">前移</Button><Button Click="Backward">后移</Button><Button Click="Remove">删除</Button></WrapPanel>
+<TabControl><TabItem Header="按出场时间"><ListBox x:Name="Cues" SelectionChanged="CueSelected" ItemTemplate="{StaticResource ObjectRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/></TabItem><TabItem Header="图层顺序"><ListBox x:Name="Layers" SelectionChanged="Selected" ItemTemplate="{StaticResource ObjectRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/></TabItem></TabControl></DockPanel>
+<StackPanel DockPanel.Dock="Right" Width="172" Margin="12,0,0,0"><TextBlock FontWeight="Bold" Margin="0,6">对象属性</TextBlock><Button Click="NativeScript">编辑原生脚本…</Button><Button Click="JsScript">JS 生成预览…</Button><TextBlock>文字 / 对象名</TextBlock><TextBox x:Name="Caption"/>
+<TextBlock>开始（秒）</TextBlock><TextBox x:Name="Start"/><TextBlock>结束（秒）</TextBlock><TextBox x:Name="End"/>
+<TextBlock>缩放（%）</TextBlock><TextBox x:Name="Scale"/><CheckBox x:Name="Fade">上浮淡入</CheckBox><Button Margin="0,12" Click="Apply">应用属性</Button></StackPanel>
+<Viewbox Stretch="Uniform"><Canvas x:Name="Stage" Width="1280" Height="720" Background="#171B24" ClipToBounds="True" MouseLeftButtonDown="Down" MouseMove="Move" MouseLeftButtonUp="Up"/></Viewbox>
+</DockPanel></Window>
+

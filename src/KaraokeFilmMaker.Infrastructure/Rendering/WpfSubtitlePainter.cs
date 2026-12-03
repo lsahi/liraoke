@@ -67,10 +67,7 @@ public sealed class WpfSubtitlePainter
                 Math.Max(1, width - 2 * margin - WpfSubtitleEntranceCue.ReservedWidth(item, style, scale)), placement.MaxTextHeight, style.LineGap * scale);
             TextLayout layout = GetLayout(key);
             double cueWidth = WpfSubtitleEntranceCue.ReservedWidth(item, style, scale);
-            double x = item.Slot == SubtitleSlot.TopLeft ? margin + cueWidth : width - margin - layout.Width;
-            double y = placement.Y(item.Slot, layout.Height, height);
-
-            context.PushTransform(new TranslateTransform(x, y));
+            placement.PushLine(context, item, width, height, layout.Width, layout.Height, cueWidth);
             WpfSubtitleEntranceCue.Draw(context, item, cueWidth, layout.PrimaryTop, layout.PrimaryText.Height,
                 inactive, active, outlinePen, activeOutlinePen);
             DrawText(context, layout.PrimaryGeometry, inactive, outlinePen, style.ShadowOffset * scale);
@@ -124,7 +121,7 @@ public sealed class WpfSubtitlePainter
                 }
             }
 
-            context.Pop();
+            SubtitlePlacement.PopLine(context, item);
         }
 
         context.Pop();

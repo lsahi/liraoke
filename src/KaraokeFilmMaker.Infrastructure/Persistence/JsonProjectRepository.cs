@@ -98,6 +98,11 @@ public sealed class JsonProjectRepository(string fileName = "project.kfp") : IPr
     private static KaraokeProject MigrateLegacyProject(KaraokeProject project)
     {
         if (project.SchemaVersion <= 0 || project.SchemaVersion >= KaraokeProject.CurrentSchemaVersion) { return project; }
+        if (project.SchemaVersion < 12)
+        {
+            // Through schema 11 the style selector chose exactly one lyric renderer.
+            project = project with { ShowKaraokeSubtitles = project.LyricVisualStyle == LyricVisualStyle.None };
+        }
         project = MigrateLegacyLanguageMetadata(project);
         // Empty historical tracks are harmless. Actual extra-track content is rejected by validation.
         if (project.VideoClips.All(clip => clip.TrackIndex == 0)) { project = project with { VideoTrackCount = 1 }; }

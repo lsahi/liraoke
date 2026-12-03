@@ -13,17 +13,18 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
     private readonly KaraokeProject _project;
     private readonly AudioVisualizationData? _audioVisualization;
     private readonly WpfAudioVisualizationPainter _audioVisualizationPainter = new();
-    private readonly WpfSubtitlePainter _painter = new();
-    private readonly WpfSongTitlePainter _titlePainter = new();
-    private readonly SubtitleSceneBuilder _sceneBuilder = new();
+    private readonly Storyboard.OsuPainter _storyboard = new();
+    private readonly WpfProjectOverlayPainter _overlays = new();
     private readonly TaskCompletionSource<Dispatcher> _dispatcherReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _disposed;
     private DrawingVisual? _visual;
     private RenderTargetBitmap? _bitmap;
 
-    public WpfSubtitleFrameRenderer(KaraokeProject project, AudioVisualizationData? audioVisualization = null)
+    private readonly string? _workspacePath;
+    public WpfSubtitleFrameRenderer(KaraokeProject project, AudioVisualizationData? audioVisualization = null, string? workspacePath = null)
     {
+        _workspacePath = workspacePath;
         _project = project;
         _audioVisualization = audioVisualization;
         var thread = new Thread(() =>
@@ -67,12 +68,12 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
         DrawingVisual visual = _visual ??= new DrawingVisual();
         using (DrawingContext context = visual.RenderOpen())
         {
+            _storyboard.Draw(context, _project.StoryboardScript, _workspacePath, time.TotalMilliseconds, width, height);
             if (_project.AudioVisualizationEnabled && _project.AudioVisualizationStyle.IsAvailable())
             {
                 _audioVisualizationPainter.Draw(context, _audioVisualization, time, width, height, _project.AudioVisualizationStyle);
             }
-            _painter.Draw(context, _sceneBuilder.Build(_project.Lyrics, time), _project.SubtitleStyle, width, height, _project.Roles);
-            _titlePainter.Draw(context, _project, width, height);
+            _overlays.Draw(context, _project, time, width, height);
         }
 
         if (_bitmap is null || _bitmap.PixelWidth != width || _bitmap.PixelHeight != height)

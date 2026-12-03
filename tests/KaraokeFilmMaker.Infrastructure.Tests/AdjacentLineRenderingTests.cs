@@ -74,6 +74,27 @@ public sealed class AdjacentLineRenderingTests
         finally { Directory.Delete(root, true); }
     }
 
+    [Theory]
+    [InlineData(640, 360)]
+    [InlineData(480, 360)]
+    [InlineData(480, 480)]
+    [InlineData(360, 640)]
+    public async Task FocusScrollUsesSongTimeAndKeepsBothSingersInFrame(int width, int height)
+    {
+        var project = Project() with { LyricVisualStyle = LyricVisualStyle.FocusScroll, ShowKaraokeSubtitles = false };
+        await using var renderer = new WpfSubtitleFrameRenderer(project);
+        var frame = await renderer.RenderAsync(At(.68), width, height);
+        var pixels = frame.BgraPixels.ToArray();
+        bool InBand(double start, double end) => Enumerable.Range((int)(height * start), (int)(height * (end - start)))
+            .Any(y => Enumerable.Range(width / 4, width / 2).Any(x => pixels[y * frame.Stride + 4 * x + 3] > 80));
+        Assert.True(InBand(.12, .38));
+        Assert.True(InBand(.39, .60));
+        await renderer.RenderAsync(At(4), width, height);
+        var seek = await renderer.RenderAsync(At(.68), width, height);
+        Assert.Equal(pixels, seek.BgraPixels.ToArray());
+        Snapshot(frame, $"focus-duet-{width}x{height}.png");
+    }
+
     private static void AssertTwoGoldenRows(byte[] pixels, int width, int height)
     {
         var rows = new List<int>();

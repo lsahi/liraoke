@@ -61,7 +61,7 @@ public partial class MainWindow
                     }
                     catch (IOException) { provenanceSaved = false; } catch (UnauthorizedAccessException) { provenanceSaved = false; }
                     await PrepareProjectPlaybackAsync(force: true);
-                    RefreshMarkerList(); RefreshWorkspaceDisplay(); RefreshMediaLibrary();
+                    RefreshVideoRows(); RefreshMarkerList(); RefreshWorkspaceDisplay(); RefreshMediaLibrary();
                     PositionSlider.Maximum = Math.Max(0.001, _playback.Duration.TotalSeconds); PositionSlider.Value = 0;
                     PositionSlider.IsEnabled = true; PlayPauseButton.IsEnabled = true; PlayPauseButton.Content = "播放";
                     ClockSourceText.Text = "时钟：WASAPI 设备渲染位置";

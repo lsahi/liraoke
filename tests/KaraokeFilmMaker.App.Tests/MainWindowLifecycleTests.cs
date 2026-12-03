@@ -15,6 +15,8 @@ public sealed class MainWindowLifecycleTests
 {
     [Theory]
     [InlineData("unchanged", true, 0)]
+    [InlineData("first-save", true, 1)]
+    [InlineData("first-cancel", false, 1)]
     [InlineData("save", true, 1)]
     [InlineData("discard", true, 1)]
     [InlineData("cancel", false, 1)]
@@ -70,6 +72,7 @@ public sealed class MainWindowLifecycleTests
                 }
                 var original = ((WorkspaceSession)Field("_workspace").GetValue(window)!).Project;
                 string originalContent = ProjectRecoveryStore.Content(original);
+                if (scenario.StartsWith("first-")) Field("_awaitingFirstSave").SetValue(window, original.Id);
                 Field("_lastExplicitContent").SetValue(window, originalContent);
                 var repository = new JsonProjectRepository();
                 Task.Run(() => repository.SaveAsync(root, original)).GetAwaiter().GetResult();
@@ -114,7 +117,7 @@ public sealed class MainWindowLifecycleTests
                 answers.Enqueue(scenario switch
                 {
                     "discard" or "quick-discard" or "source-discard" or "invalid-cancel" or "pending-cancel" or "undone-cancel" => MessageBoxResult.No,
-                    "cancel" or "quick-cancel" or "source-cancel" => MessageBoxResult.Cancel,
+                    "cancel" or "first-cancel" or "quick-cancel" or "source-cancel" => MessageBoxResult.Cancel,
                     _ => MessageBoxResult.Yes,
                 });
                 if (scenario is "quick-save-failure" or "source-save-failure")
@@ -204,10 +207,11 @@ public sealed class MainWindowLifecycleTests
                     ((FrameworkElement)window.FindName("QuickEditPanel")).Visibility = Visibility.Collapsed;
                     if (scenario.StartsWith("source")) { Method("CancelSourceLyricEdit").Invoke(window, null); }
                     if (scenario is "quick-save-failure" or "source-save-failure") { answers.Enqueue(MessageBoxResult.Yes); }
+                    if (scenario == "first-cancel") answers.Enqueue(MessageBoxResult.Yes);
                     window.Close();
                     PumpUntil(() => !(bool)Field("_closingRequested").GetValue(window)!);
                     Assert.True(closed);
-                    Assert.Equal(promptCount + (scenario is "quick-save-failure" or "source-save-failure" ? 1 : 0), prompts.Count);
+                    Assert.Equal(promptCount + (scenario is "quick-save-failure" or "source-save-failure" or "first-cancel" ? 1 : 0), prompts.Count);
                     if (scenario == "quick-save-failure")
                     {
                         var retried = Task.Run(() => repository.LoadAsync(root)).GetAwaiter().GetResult();

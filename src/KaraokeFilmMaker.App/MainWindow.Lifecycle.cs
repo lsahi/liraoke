@@ -43,7 +43,7 @@ public partial class MainWindow
             ApplyLyricRowsToProject(); ApplyVideoRowsToProject(); ApplySubtitleStyleFields(); ApplyExportPreset();
             bool quickEditPending = HasQuickEditDraft();
             bool sourceEditPending = HasSourceLyricDraft();
-            if (quickEditPending || sourceEditPending || ProjectRecoveryStore.Content(_workspace.Project) != _lastExplicitContent)
+            if (_awaitingFirstSave == _workspace.Project.Id || IsOsuDraft || quickEditPending || sourceEditPending || ProjectRecoveryStore.Content(_workspace.Project) != _lastExplicitContent)
             {
                 MessageBoxResult choice = ShowClosePrompt($"“{_workspace.Project.Title}”有尚未保存的更改。\n保存：保存项目后关闭。\n不保存：不更新项目文件并关闭（已应用编辑仍保留独立恢复点）。\n取消：返回继续编辑。"
                     + (quickEditPending ? "\n快速编辑框中的文字 / 读音草稿也将随“保存”一起保存。" : "")
@@ -64,7 +64,7 @@ public partial class MainWindow
                         // Keep that applied edit undoable when the user returns to the window.
                         RecordHistory(beforeDraft);
                     }
-                    _workspace = await _workspaceService.SaveAsync(_workspace);
+                    if (!await SaveCurrentWorkspaceAsync(closing: true)) return;
                     _lastExplicitContent = ProjectRecoveryStore.Content(_workspace.Project);
                 }
                 else { await _recoveryStore.SaveAsync(_workspace.RootPath, _workspace.Project); }

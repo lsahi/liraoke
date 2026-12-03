@@ -9,6 +9,34 @@ namespace KaraokeFilmMaker.Infrastructure.Rendering;
 // Font-driven, bottom-anchored rows. SafeAreaRatio is retained only in project files for compatibility.
 internal sealed record SubtitlePlacement(double Margin, double BottomPadding, double RowHeight, double RowGap, double MaxTextHeight)
 {
+    public void PushLine(DrawingContext context, SubtitleLineScene line, double width, double height,
+        double textWidth, double textHeight, double cue)
+    {
+        if (line.VisualPose is { } pose)
+        {
+            double scale = pose.Scale * Math.Min(1, height * .19 / Math.Max(1, textHeight));
+            double x = Margin + (width - 2 * Margin - textWidth * scale) * pose.HorizontalAnchor;
+            double y = height * pose.CenterY - textHeight * scale / 2;
+            context.PushOpacity(pose.Opacity);
+            context.PushTransform(new MatrixTransform(scale, 0, 0, scale, x, y));
+            // Clip the entire painted lyric (including ruby and role bands) at one moving edge.
+            if (pose.Reveal < 1)
+                context.PushClip(new RectangleGeometry(new Rect(-width, -height, width + textWidth * pose.Reveal, height * 3)));
+        }
+        else
+        {
+            double x = line.Slot == SubtitleSlot.TopLeft ? Margin + cue : width - Margin - textWidth;
+            context.PushTransform(new TranslateTransform(x, Y(line.Slot, textHeight, height)));
+        }
+    }
+
+    public static void PopLine(DrawingContext context, SubtitleLineScene line)
+    {
+        context.Pop();
+        if (line.VisualPose is { Reveal: < 1 }) { context.Pop(); }
+        if (line.VisualPose is not null) { context.Pop(); }
+    }
+
     public double Y(SubtitleSlot slot, double textHeight, double canvasHeight) =>
         canvasHeight - BottomPadding - textHeight - (slot == SubtitleSlot.TopLeft ? RowHeight + RowGap : 0);
 

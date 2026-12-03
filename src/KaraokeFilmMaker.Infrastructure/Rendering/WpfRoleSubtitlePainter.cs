@@ -63,9 +63,7 @@ internal sealed class WpfRoleSubtitlePainter
             if (_layouts.Count > 128) { _layouts.Clear(); _paints.Clear(); }
             _layouts[key] = layout;
         }
-        double x = scene.Slot == SubtitleSlot.TopLeft ? placement.Margin + cue : width - placement.Margin - layout.Width;
-        double y = placement.Y(scene.Slot, layout.Height, height);
-        dc.PushTransform(new TranslateTransform(x, y));
+        placement.PushLine(dc, scene, width, height, layout.Width, layout.Height, cue);
         WpfSubtitleEntranceCue.Draw(dc, scene, cue, layout.PrimaryTop, layout.Height - layout.PrimaryTop,
             Brush(standard.InactiveColor), Brush(standard.ActiveColor), Pen(standard.OutlineColor, standard.OutlineWidth * scale),
             standard.ActiveOutlineColor is null ? null : Pen(standard.ActiveOutlineColor, standard.OutlineWidth * scale));
@@ -113,7 +111,7 @@ internal sealed class WpfRoleSubtitlePainter
             DrawBands(dc, run.AnnotationGeometry!, run.Styles, layout.Scale, true,
                 new Rect(left, 0, fill, layout.PrimaryTop), fill);
         }
-        dc.Pop();
+        SubtitlePlacement.PopLine(dc, scene);
     }
 
     private static IReadOnlyList<SubtitleStyle> StylesFor(LyricLine line, RubyGroup group, SubtitleStyle standard, IReadOnlyList<SingingRole> roles)

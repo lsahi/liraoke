@@ -52,6 +52,31 @@ public sealed class ImageMediaPipelineTests : IDisposable
         Assert.False(details.HasAudio);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public async Task FirstSongAndBackgroundRespectManualDuration(bool audioFirst, bool edited)
+    {
+        var image = await CreateImageAsync("png");
+        var audio = Path.Combine(_root, "song.wav");
+        await MediaProcess.RunAsync(_tools.FfmpegPath, ["-v", "error", "-f", "lavfi", "-i", "sine=duration=8", audio]);
+        var service = new WorkspaceService(new JsonProjectRepository(), new FfprobeMediaReader(_tools));
+        var session = await service.CreateAsync(Path.Combine(_root, "session"), "背景时长");
+        if (audioFirst) session = await service.ImportMediaAsync(session, audio, MediaKind.Audio);
+        session = await service.ImportMediaAsync(session, image, MediaKind.Image);
+        if (edited)
+        {
+            var clip = Assert.Single(session.Project.VideoClips);
+            session = session with { Project = new VideoTimelineService().UpdateClip(session.Project, clip.Id,
+                ProjectTime.Zero, ProjectTime.Zero, ProjectDuration.FromSeconds(6), true) };
+        }
+        if (!audioFirst) session = await service.ImportMediaAsync(session, audio, MediaKind.Audio);
+        await service.SaveAsync(session);
+        var reopened = await service.OpenAsync(session.ProjectFilePath!);
+        Assert.Equal(edited ? 6 : 8, Assert.Single(reopened.Project.VideoClips).Duration.TotalSeconds);
+    }
+
     [Fact]
     public async Task StillImageCannotBeImportedAsZeroDurationVideoOrAudio()
     {

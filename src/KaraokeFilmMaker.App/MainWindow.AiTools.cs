@@ -41,13 +41,9 @@ public partial class MainWindow
             page = (EditorTabs.SelectedItem as TabItem)?.Header?.ToString(), selectedLyricIndex = LyricsGrid.SelectedIndex + 1, selectedVideoIndex = VideoGrid.SelectedIndex + 1, selectedMediaIndex = MediaLibraryList.SelectedIndex + 1, selectedRoleId = (ProjectRolesList.SelectedItem as SingingRole)?.Id,
             media = project.MediaAssets.Select(a => new { a.Id, a.DisplayName, a.Kind }),
             positionSeconds = _playback.Position.TotalSeconds, project.SongTitle, project.AudioVisualizationEnabled, project.AudioVisualizationStyle,
+            lyricLineCount = project.Lyrics.Lines.Count, timingProgress = KaraokeFilmMaker.Application.Lyrics.LyricRecordingProgress.From(project.Lyrics),
             pendingTiming = _markers.Count + _undoneMarkers.Count };
-        if (name == "get_lyrics")
-        {
-            int start = args.TryGetProperty("startLine",out var a)?a.GetInt32():1, count=args.TryGetProperty("count",out var b)?b.GetInt32():20;
-            if(start<1||count<1||count>50)throw new InvalidOperationException("行号从1开始，每次最多50行。");
-            return new { total=project.Lyrics.Lines.Count, startLine=start, lines=project.Lyrics.Lines.Skip(start-1).Take(count).ToArray() };
-        }
+        if (name == "get_lyrics") return new KaraokeFilmMaker.Application.Ai.LyricQueryCache().Read(project.Lyrics,args);
         Guid? roleId = TextArg(args,"roleId") is { } role ? Guid.Parse(role) : null;
         var selectedRole = roleId is null ? null : project.Roles.SingleOrDefault(r=>r.Id==roleId) ?? throw new InvalidOperationException("找不到指定角色。");
         if(name=="get_subtitle_style")return selectedRole?.Style??project.SubtitleStyle;

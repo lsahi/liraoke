@@ -106,6 +106,7 @@ public partial class MainWindow
 
     private void RefreshAudioVisualizationFields()
     {
+        RefreshLyricVisualFields();
         if (AudioVisualizationCheck is null) { return; }
         bool retired = _workspace is not null && !_workspace.Project.AudioVisualizationStyle.IsAvailable();
         bool enabled = _workspace?.Project.AudioVisualizationEnabled == true && !retired;

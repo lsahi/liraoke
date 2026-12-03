@@ -33,13 +33,11 @@ internal sealed class WpfJapaneseSubtitlePainter
             if (_layouts.Count >= 256) { _layouts.Clear(); }
             _layouts[key] = layout;
         }
-        double x = scene.Slot == SubtitleSlot.TopLeft ? margin + cueWidth : width - margin - layout.Width;
-        double y = placement.Y(scene.Slot, layout.Height, height);
         Brush inactive = BrushFor(style.InactiveColor), active = BrushFor(style.ActiveColor);
         var outline = new Pen(BrushFor(style.OutlineColor), style.OutlineWidth * layout.Scale) { LineJoin = PenLineJoin.Round };
         var activeOutline = style.ActiveOutlineColor is null ? null
             : new Pen(BrushFor(style.ActiveOutlineColor), style.OutlineWidth * layout.Scale) { LineJoin = PenLineJoin.Round };
-        context.PushTransform(new TranslateTransform(x, y));
+        placement.PushLine(context, scene, width, height, layout.Width, layout.Height, cueWidth);
         WpfSubtitleEntranceCue.Draw(context, scene, cueWidth, layout.PrimaryTop, layout.Height - layout.PrimaryTop,
             inactive, active, outline, activeOutline);
         foreach (var run in layout.Runs)
@@ -114,7 +112,7 @@ internal sealed class WpfJapaneseSubtitlePainter
                 if (segment.Start > 0) { context.Pop(); }
             }
         }
-        context.Pop();
+        SubtitlePlacement.PopLine(context, scene);
     }
 
     private static IEnumerable<(double Start, double End)> MergeCoverage(List<(double Start, double End)> ranges)
