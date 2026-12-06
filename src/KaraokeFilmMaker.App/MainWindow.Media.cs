@@ -34,7 +34,7 @@ public partial class MainWindow
         bool accompaniment = UsePreviewAccompaniment;
         string? cover = IsPreviewMode && _previewCover ? CoverPath : null;
         var master = project.MediaAssets.First(asset => asset.Id == masterId);
-        string key = JsonSerializer.Serialize(new { Master = masterId, project.MediaAssets, project.VideoClips,
+        string key = JsonSerializer.Serialize(new { Master = masterId, project.HitsoundEnabled, project.IgnoreHitnormal, project.HitsoundDifficulty, project.MediaAssets, project.VideoClips,
             Cover = cover, CoverWrite = cover is null ? 0 : System.IO.File.GetLastWriteTimeUtc(cover).Ticks,
             Accompaniment = accompaniment ? project.GetAccompaniment(masterId) : null, Rate = _playbackRate });
         if (!force && key == _preparedPlaybackKey && _playback.IsLoaded)

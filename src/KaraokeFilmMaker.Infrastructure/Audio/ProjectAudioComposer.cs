@@ -47,6 +47,8 @@ public sealed class ProjectAudioComposer(MediaToolchain tools)
             MasterWrite = File.GetLastWriteTimeUtc(masterPath),
             Clips = enabled,
             Files = assets.Select(asset => new { Asset = asset, Write = File.GetLastWriteTimeUtc(WorkspacePaths.AssetPath(workspacePath, asset)) }),
+            IgnoreHitnormal = project.HitsoundEnabled && project.IgnoreHitnormal,
+            Hitsound = project.HitsoundEnabled ? project.OsuDifficulties.ElementAtOrDefault(project.HitsoundDifficulty) : null,
             Rate = rate,
         };
         string hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(identity))));
@@ -83,19 +85,27 @@ public sealed class ProjectAudioComposer(MediaToolchain tools)
             input++;
         }
 
+        string hitTrack = temporary + ".f32";
+        try
+        {
+        if (identity.Hitsound is { } difficulty)
+        {
+            await Storyboard.OsuHitsounds.Render(tools, Path.Combine(workspacePath,"hitsounds"), difficulty, hitTrack, master.Duration.TotalSeconds, project.IgnoreHitnormal, cancellationToken).ConfigureAwait(false);
+            arguments.AddRange(["-f","f32le","-ar","48000","-ac","2","-i",hitTrack]);
+            labels.Add($"[{input}:a]");
+        }
         filters.Append(string.Concat(labels));
         filters.Append(labels.Count > 1 ? $"amix=inputs={labels.Count}:duration=first:normalize=0," : "anull,");
         filters.Append($"alimiter=limit=0.95:latency=1,apad,atrim=duration={duration},atempo={Number(rate)}[mix]");
         arguments.AddRange(["-filter_complex_threads", "1", "-filter_complex", filters.ToString(), "-map", "[mix]",
             "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", temporary]);
-        try
-        {
-            await MediaProcess.RunAsync(tools.FfmpegPath, arguments, cancellationToken).ConfigureAwait(false);
+        await MediaProcess.RunAsync(tools.FfmpegPath, arguments, cancellationToken).ConfigureAwait(false);
             File.Move(temporary, output, overwrite: true);
             return output;
         }
         finally
         {
+            File.Delete(hitTrack);
             if (File.Exists(temporary))
             {
                 File.Delete(temporary);

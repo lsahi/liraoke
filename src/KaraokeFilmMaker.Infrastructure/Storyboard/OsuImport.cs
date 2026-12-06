@@ -77,7 +77,25 @@ public static class OsuImport
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.Copy(Asset(folder, name), path, true);
         }
-        session = await service.SaveAsync(session with { Project = session.Project with { StoryboardScript = script } }, token);
+        var difficulties = new List<KaraokeFilmMaker.Domain.Projects.OsuDifficulty>();
+        int chosen=0;
+        string hitRoot=Directory.CreateDirectory(Path.Combine(stage.PathName,"hitsounds")).FullName;
+        foreach(var file in Directory.EnumerateFiles(folder,"*.osu").Order(StringComparer.OrdinalIgnoreCase))
+        {
+            var data=await File.ReadAllLinesAsync(file,token);
+            string relative=$"difficulty-{difficulties.Count}.osu";
+            if(Path.GetFullPath(file).Equals(Path.GetFullPath(map),StringComparison.OrdinalIgnoreCase))chosen=difficulties.Count;
+            File.Copy(file,Asset(hitRoot,relative));
+            difficulties.Add(new(data.FirstOrDefault(l=>l.StartsWith("Version:"))?.Split(':',2)[1].Trim()??Path.GetFileNameWithoutExtension(file),relative));
+            foreach(var sample in OsuHitsounds.Read(data,folder).Select(h=>h.Custom).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase)){
+                token.ThrowIfCancellationRequested();
+                var samplePath=Asset(hitRoot,sample);
+                if(File.Exists(samplePath))continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(samplePath)!);
+                File.Copy(Asset(folder,sample),samplePath);
+            }
+        }
+        session = await service.SaveAsync(session with { Project = session.Project with { StoryboardScript = script, OsuDifficulties=difficulties, HitsoundDifficulty=chosen } }, token);
         var filename = Path.GetFileName(session.ProjectFilePath!);
         string dest = Path.Combine(parent, Path.GetFileNameWithoutExtension(filename));
         string final = dest;

@@ -21,6 +21,43 @@ public class OsuStoryboardTests
         Assert.Equal(new double[] { 21734, 21734, 69734 }, scene.Sprites.Select(s => s.Commands[0].Start));
     }
 
+    [Fact]
+    public async Task ManiaDifficultyChangesRenderedHitTimeAndHoldOnlySoundsAtHead()
+    {
+        var root=Directory.CreateTempSubdirectory();
+        try
+        {
+            string folder=root.CreateSubdirectory("maps").FullName;
+            var tools=MediaToolchain.Find();
+            await MediaProcess.RunAsync(tools.FfmpegPath,["-v","error","-f","lavfi","-i","anullsrc=r=48000:cl=stereo","-t","1",Path.Combine(folder,"song.wav")]);
+            await MediaProcess.RunAsync(tools.FfmpegPath,["-v","error","-f","lavfi","-i","sine=duration=0.05",Path.Combine(folder,"tap.wav")]);
+            foreach(string kind in new[]{"normal","whistle","finish","clap"})
+                File.Copy(Path.Combine(folder,"tap.wav"),Path.Combine(folder,$"normal-hit{kind}.wav"));
+            foreach(var (name,start) in new[]{("Easy",100),("Hard",500)})
+                await File.WriteAllTextAsync(Path.Combine(folder,name+".osu"),$"osu file format v14\n[General]\nMode:3\nAudioFilename:song.wav\n[Metadata]\nTitle:Test\nVersion:{name}\n[HitObjects]\n64,192,{start},128,0,800:0:0:0:100:tap.wav\n64,192,600,1,0,1:1:1:100:\n64,192,700,1,14,1:1:1:100:");
+
+            var service=new WorkspaceService(new JsonProjectRepository(),new FfprobeMediaReader(tools));
+            var imported=await OsuImport.CreateAsync(service,folder,root.CreateSubdirectory("dest").FullName,default);
+            var session=await service.OpenAsync(imported.ProjectFile);
+            Assert.Equal(2,session.Project.OsuDifficulties.Count);
+            foreach(bool ignore in new[]{false,true})
+            for(int i=0;i<2;i++){
+                var project=session.Project with { HitsoundEnabled=true, HitsoundDifficulty=i, IgnoreHitnormal=ignore };
+                string wave=await new KaraokeFilmMaker.Infrastructure.Audio.ProjectAudioComposer(tools).PrepareAsync(session.RootPath,project);
+                string raw=Path.Combine(root.FullName,$"{i}-{ignore}.pcm");
+                await MediaProcess.RunAsync(tools.FfmpegPath,["-v","error","-i",wave,"-ac","1","-ar","48000","-f","s16le",raw]);
+                var samples=await File.ReadAllBytesAsync(raw);
+                bool Audible(int ms)=>samples.Skip(ms*96).Take(30*96).Any(b=>b!=0);
+                Assert.Equal(i==0,Audible(110));
+                Assert.Equal(i==1,Audible(510));
+                Assert.Equal(!ignore,Audible(610));
+                Assert.True(Audible(710));
+                Assert.False(Audible(810));
+            }
+        }
+        finally {root.Delete(true);}
+    }
+
     [Theory]
     [InlineData("folder")]
     [InlineData("osz")]

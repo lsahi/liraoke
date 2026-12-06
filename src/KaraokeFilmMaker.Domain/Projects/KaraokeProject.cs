@@ -5,6 +5,7 @@ using KaraokeFilmMaker.Domain.Time;
 
 namespace KaraokeFilmMaker.Domain.Projects;
 
+public sealed record OsuDifficulty(string Name, string File);
 public enum LyricVisualStyle
 {
     // Existing project files use "karaoke" for the absence of an MV layer.
@@ -60,6 +61,10 @@ public sealed record KaraokeProject(
     public LyricVisualStyle LyricVisualStyle { get; init; } = LyricVisualStyle.None;
     public bool ShowKaraokeSubtitles { get; init; } = true;
     public bool ShowMvFurigana { get; init; }
+    public IReadOnlyList<OsuDifficulty> OsuDifficulties { get; init; } = [];
+    public bool IgnoreHitnormal { get; init; }
+    public bool HitsoundEnabled { get; init; }
+    public int HitsoundDifficulty { get; init; }
     public string? StoryboardScript { get; init; }
     public SongTitleSettings SongTitle { get; init; } = new();
     public IReadOnlyList<SingingRole> Roles { get; init; } = [];

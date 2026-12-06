@@ -87,3 +87,8 @@ AI HTTP transport: undici 7.30.2, MIT, Node.js contributors.
 https://github.com/nodejs/undici
 Bundled to explicitly disable automatic chat network timeouts while retaining cancellation.
 Full license is included in tools/ai-runtime/DEPENDENCY-LICENSES.txt.
+
+osu! Legacy hitsound samples (12 unmodified WAV files): ppy / osu-resources contributors.
+Source: https://github.com/ppy/osu-resources/tree/master/osu.Game.Resources/Skins/Legacy
+CC BY-NC 4.0: https://creativecommons.org/licenses/by-nc/4.0/
+Upstream licence and disclaimer: https://github.com/ppy/osu-resources/blob/master/LICENCE.md

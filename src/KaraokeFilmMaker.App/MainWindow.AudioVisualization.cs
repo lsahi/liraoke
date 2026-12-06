@@ -104,8 +104,33 @@ public partial class MainWindow
         AudioVisualizationPreview?.Update(null, ProjectTime.Zero);
     }
 
+    private bool syncingHits;
+    private async void HitChanged(object sender,RoutedEventArgs e)
+    {
+        if(syncingHits || _isBusy || _workspace is not { } session || session.Project.OsuDifficulties.Count==0)return;
+        bool enabled=HitToggle.IsChecked==true;
+        int difficulty=Math.Max(0,HitDifficulty.SelectedIndex);
+        await RunUiOperationAsync(async ()=>{
+            _workspace=session with {Project=session.Project with {HitsoundEnabled=enabled,IgnoreHitnormal=IgnoreHitnormalCheck.IsChecked==true,HitsoundDifficulty=difficulty}};
+            RefreshAudioVisualizationFields();
+            await PrepareProjectPlaybackAsync();
+        });
+    }
+
     private void RefreshAudioVisualizationFields()
     {
+        if(HitToggle!=null){
+            syncingHits=true;
+            var p=_workspace?.Project;
+            HitToggle.IsEnabled=p?.OsuDifficulties.Count>0;
+            HitToggle.IsChecked=HitToggle.IsEnabled && p?.HitsoundEnabled==true;
+            IgnoreHitnormalCheck.IsChecked=p?.IgnoreHitnormal==true;
+            IgnoreHitnormalCheck.Visibility=HitToggle.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+            HitDifficulty.ItemsSource=p?.OsuDifficulties;
+            HitDifficulty.SelectedIndex=HitToggle.IsEnabled?p!.HitsoundDifficulty:-1;
+            HitDifficulty.Visibility=HitToggle.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+            syncingHits=false;
+        }
         RefreshLyricVisualFields();
         if (AudioVisualizationCheck is null) { return; }
         bool retired = _workspace is not null && !_workspace.Project.AudioVisualizationStyle.IsAvailable();

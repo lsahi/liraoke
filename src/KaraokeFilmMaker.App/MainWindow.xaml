@@ -210,6 +210,9 @@
                   <Border x:Name="VisualizationSection" Background="#FFFCF3" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>
                       <TextBlock Text="可视化" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <CheckBox x:Name="HitToggle" Content="Enable hitsound" Click="HitChanged" />
+                    <CheckBox x:Name="IgnoreHitnormalCheck" Content="Ignore hitnormal" Margin="18,3,0,3" Click="HitChanged" ToolTip="静音基础确认音，保留附加音效和谱面显式指定的自定义采样。" />
+                    <ComboBox x:Name="HitDifficulty" DisplayMemberPath="Name" SelectionChanged="HitChanged" ToolTip="osu! 谱面难度" />
                     <CheckBox x:Name="AudioVisualizationCheck" Content="音频可视化" Margin="0,14,0,0" Click="AudioVisualization_Click" ToolTip="预览与导出一致，不影响打轴页。首次开启时准备本地缓存，各样式共用。" />
                     <ComboBox x:Name="AudioVisualizationStyleCombo" Margin="0,6,0,0" SelectionChanged="AudioVisualizationStyle_Changed"
                               AutomationProperties.Name="音频可视化样式" ToolTip="A / B 蓝黄配色；C / D 白色半透明柱形。选择随工作区保存。">
