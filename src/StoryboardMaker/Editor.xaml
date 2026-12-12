@@ -9,7 +9,7 @@
 </Window.Resources>
 <DockPanel Margin="12">
 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-<Button Click="OpenAssistant">AI 助手</Button><Button Click="Open">打开场景</Button><Button Click="Save">保存场景…</Button><Separator/><Button Click="AddImage">添加图片</Button><Button Click="AddText">添加文字</Button><Button Click="AddAudio">选择歌曲</Button><Button Click="ImportProject">导入 .lrn / .osz</Button><Button Click="ImportFolder">导入 osu! 歌曲文件夹</Button>
+<Button Click="OpenAssistant">AI 助手</Button><Button Click="Open">打开场景</Button><Button Click="Save">保存场景…</Button><Separator/><Button Click="AddImage">添加图片</Button><Button Click="AddText">添加文字</Button><Button Click="AddAudio">选择歌曲</Button><Button Click="ImportProject">导入 .lrn</Button><Button Click="ImportFolder">导入 osu 项目</Button>
 </StackPanel>
 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
 <DockPanel Margin="0,2,0,4"><TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontWeight="Bold" Text="素材时间轴"/><ComboBox DockPanel.Dock="Left" x:Name="TimeRange" Margin="14,0" Width="90" SelectedIndex="1" SelectionChanged="RangeChanged"><ComboBoxItem>2 秒</ComboBoxItem><ComboBoxItem>10 秒</ComboBoxItem><ComboBoxItem>30 秒</ComboBoxItem><ComboBoxItem>全曲</ComboBoxItem></ComboBox><TextBlock x:Name="ActiveNames" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>

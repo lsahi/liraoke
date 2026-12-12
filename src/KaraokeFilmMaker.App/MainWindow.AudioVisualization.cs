@@ -104,6 +104,14 @@ public partial class MainWindow
         AudioVisualizationPreview?.Update(null, ProjectTime.Zero);
     }
 
+    private void FollowLightChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isBusy || _aiTaskRunning || _workspace is not { } session) return;
+        _workspace = session with { Project = session.Project with { ShowFollowLight = FollowLightToggle.IsChecked == true } };
+        RecordHistory(session);
+        RefreshLyricPreview(_playback.Position);
+    }
+
     private bool syncingHits;
     private async void HitChanged(object sender,RoutedEventArgs e)
     {
@@ -126,6 +134,12 @@ public partial class MainWindow
             HitToggle.IsChecked=HitToggle.IsEnabled && p?.HitsoundEnabled==true;
             IgnoreHitnormalCheck.IsChecked=p?.IgnoreHitnormal==true;
             IgnoreHitnormalCheck.Visibility=HitToggle.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
+            FollowLightToggle.IsEnabled = p?.StoryboardDifficulty != null && !_aiTaskRunning;
+            FollowLightToggle.IsChecked = p?.ShowFollowLight == true;
+            StoryDifficulty.ItemsSource = p?.OsuDifficulties;
+            StoryDifficulty.SelectedIndex = p?.StoryboardDifficulty ?? -1;
+            StoryDifficulty.IsEnabled = p?.StoryboardDifficulty != null && !_aiTaskRunning;
+            StoryDifficulty.ToolTip = p?.StoryboardDifficulty == null ? "导入完整 osu! 谱面集后可切换" : "独立选择故事板使用的难度";
             HitDifficulty.ItemsSource=p?.OsuDifficulties;
             HitDifficulty.SelectedIndex=HitToggle.IsEnabled?p!.HitsoundDifficulty:-1;
             HitDifficulty.Visibility=HitToggle.IsChecked==true?Visibility.Visible:Visibility.Collapsed;

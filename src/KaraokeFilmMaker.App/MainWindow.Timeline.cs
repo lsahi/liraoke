@@ -189,7 +189,9 @@ public partial class MainWindow
     {
         if (!IsPreviewMode) { return; }
         RefreshAudioVisualizationPreview(position);
-        StoryboardPreview.Update(_workspace?.Project.StoryboardScript, _workspace?.RootPath, position);
+        var setRoot = _workspace is { } sb ? KaraokeFilmMaker.Infrastructure.Storyboard.OsuImport.SetRoot(sb.RootPath, sb.Project) : null;
+        StoryboardPreview.Update(_workspace?.Project.StoryboardScript, setRoot, position,
+            KaraokeFilmMaker.Infrastructure.Storyboard.FollowLight.Load(setRoot, _workspace?.Project));
         SubtitlePreview.Update(_workspace?.Project, position);
     }
 

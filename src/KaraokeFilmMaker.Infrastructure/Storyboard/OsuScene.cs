@@ -107,14 +107,23 @@ public sealed class OsuScene
                     loop = [];
                     continue;
                 }
-                int n = kind switch { "M" or "V" => 2, "F" or "S" or "R" or "MX" or "MY" => 1, _ => 0 };
+                if (kind == "P" && fields.Length == 5 && fields[4] == "A")
+                {
+                    double begin = Number(fields[2]);
+                    double finish = fields[3] == "" ? begin : Number(fields[3]);
+                    (loop ?? sprite.Commands).Add(new("Add", 0, begin, Math.Max(begin, finish), [], []));
+                    continue;
+                }
+                int n = kind switch { "C" => 3, "M" or "V" => 2, "F" or "S" or "R" or "MX" or "MY" => 1, _ => 0 };
                 if (n == 0) { scene.Unsupported.Add(kind); continue; }
                 if (fields.Length < 4 + n) throw new InvalidDataException($"Storyboard 指令缺少参数：{line}");
                 int ease = int.Parse(fields[1], CultureInfo.InvariantCulture);
                 if (!Enum.IsDefined((osu.Framework.Graphics.Easing)ease)) scene.Unsupported.Add($"缓动 {ease}（线性替代）");
                 double start = Number(fields[2]), end = fields[3] == "" ? start : Number(fields[3]);
                 var values = fields.Skip(4).Select(Number).ToArray();
-                if (values.Length % n != 0 || end < start) throw new InvalidDataException($"无效指令：{line}");
+                // Legacy maps sometimes encode an instantaneous command with a stale or zero end time.
+                end = Math.Max(start, end);
+                if (values.Length % n != 0) throw new InvalidDataException($"无效指令：{line}");
                 for (int i = 0; i < Math.Max(1, values.Length / n - 1); i++)
                 {
                     int next = Math.Min(i + 1, values.Length / n - 1);

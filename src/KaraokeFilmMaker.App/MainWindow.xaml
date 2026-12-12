@@ -55,9 +55,7 @@
                             Click="NewWorkspaceButton_Click" Content="新建工作区" />
                     <Button x:Name="OpenWorkspaceButton"
                             Click="OpenWorkspaceButton_Click" Content="打开工作区" />
-                    <Button Content="导入osu项目" Click="OpenButtonMenu_Click" IsEnabled="{Binding IsEnabled, ElementName=NewWorkspaceButton}">
-                        <Button.ContextMenu><ContextMenu><MenuItem Header="选择 .osz 歌曲包…" Click="OsuFile_Click"/><MenuItem Header="选择 osu! 歌曲文件夹…" Click="OsuFolder_Click"/></ContextMenu></Button.ContextMenu>
-                    </Button>
+                    <Button Content="导入 osu 项目" Click="OsuFile_Click" IsEnabled="{Binding IsEnabled, ElementName=NewWorkspaceButton}" />
                     <Button Content="故事板制作" Click="StoryboardMaker_Click" IsEnabled="{Binding IsEnabled, ElementName=NewWorkspaceButton}" />
                     <Button x:Name="MakeAccompanimentButton" Click="VocalSeparation_Click" Content="制作伴奏" ToolTip="为当前歌曲制作并关联伴奏；不替换歌曲或改变打轴。" />
                     <Button x:Name="UndoProjectButton" Click="UndoProjectButton_Click" Content="撤销" />
@@ -210,6 +208,10 @@
                   <Border x:Name="VisualizationSection" Background="#FFFCF3" BorderBrush="#DFE2E7" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>
                       <TextBlock Text="可视化" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <TextBlock Text="Storyboard 难度" Margin="0,0,0,3" />
+                    <ComboBox x:Name="StoryDifficulty" DisplayMemberPath="Name" SelectionChanged="StoryDifficultyChanged" Margin="0,0,0,8" />
+                    <CheckBox x:Name="FollowLightToggle" Content="显示跟随光点" Click="FollowLightChanged" ToolTip="光点随当前难度的跟随片段出现。两段之间没有音符的间奏中，光点保持隐藏。" />
+                    <TextBlock Text="在故事板跟随音符或滑条时显示柔和的光点，跟随结束后淡出。" TextWrapping="Wrap" Margin="18,2,0,8" />
                     <CheckBox x:Name="HitToggle" Content="Enable hitsound" Click="HitChanged" />
                     <CheckBox x:Name="IgnoreHitnormalCheck" Content="Ignore hitnormal" Margin="18,3,0,3" Click="HitChanged" ToolTip="静音基础确认音，保留附加音效和谱面显式指定的自定义采样。" />
                     <ComboBox x:Name="HitDifficulty" DisplayMemberPath="Name" SelectionChanged="HitChanged" ToolTip="osu! 谱面难度" />

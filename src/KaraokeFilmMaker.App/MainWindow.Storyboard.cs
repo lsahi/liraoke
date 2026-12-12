@@ -38,19 +38,47 @@ public partial class MainWindow
 
     private async void OsuFile_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Title = "选择 osu! 歌曲包", Filter = "osu! 歌曲包|*.osz" };
-        if (dialog.ShowDialog(this) == true) await ImportOsuAsync(dialog.FileName);
+        if (OsuSetPicker.Pick(this) is not { } source) return;
+        await ImportOsuAsync(source);
     }
 
-    private async void OsuFolder_Click(object sender, RoutedEventArgs e)
+    private async void StoryDifficultyChanged(object sender, SelectionChangedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "选择含 .osu 文件的歌曲文件夹" };
-        if (dialog.ShowDialog(this) == true) await ImportOsuAsync(dialog.FolderName);
+        if (syncingHits || _isBusy || _aiTaskRunning || _workspace is not { } session || StoryDifficulty.SelectedIndex < 0) return;
+        int selected = StoryDifficulty.SelectedIndex;
+        if (session.Project.StoryboardDifficulty == selected) return;
+        try
+        {
+            await RunUiOperationAsync(async () => {
+                var project = await Task.Run(() => OsuImport.SelectDifficultyAsync(session.RootPath, session.Project, selected, _operationCancellation!.Token));
+                _workspace = session with { Project = project };
+                RefreshLyricPreview(_playback.Position);
+            });
+        }
+        finally { RefreshAudioVisualizationFields(); }
     }
 
     private async Task ImportOsuAsync(string source)
     {
         if (_isBusy || _aiTaskRunning || !CanLeaveQuickEdit() || !CanLeaveSourceLyricEdit()) return;
+        if (_workspace is { ProjectFilePath: not null } current && !IsOsuDraft)
+        {
+            if (!string.IsNullOrEmpty(current.Project.StoryboardScript) && MessageBox.Show(this, "将使用新谱面集替换当前故事板和难度配置。继续导入？", "导入 osu! 项目", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            await RunUiOperationAsync(async () => {
+                if (!await ApplySourceLyricDraftAsync()) return;
+                ApplyLyricRowsToProject(); ApplyVideoRowsToProject(); ApplySubtitleStyleFields(); ApplyExportPreset();
+                var before = _workspace!;
+                _workspace = await Task.Run(() => OsuImport.ImportIntoAsync(_workspaceService, before, source, _operationCancellation!.Token));
+                RecordHistory(before);
+                _awaitingFirstSave = null;
+                _lastExplicitContent = KaraokeFilmMaker.Infrastructure.Persistence.ProjectRecoveryStore.Content(_workspace.Project);
+                RefreshWorkspaceDisplay(); RefreshVideoRows(); RefreshAudioVisualizationFields();
+                await PrepareProjectPlaybackAsync();
+                RefreshLyricPreview(_playback.Position);
+                StatusText.Text = "osu! 谱面集已导入并保存到当前工程。";
+            });
+            return;
+        }
         if (_workspace != null && (_markers.Count > 0 || _undoneMarkers.Count > 0 ||
             KaraokeFilmMaker.Infrastructure.Persistence.ProjectRecoveryStore.Content(_workspace.Project) != _lastExplicitContent) &&
             MessageBox.Show(this, "打开导入的新工程会离开当前尚未保存的编辑。继续吗？", "导入 osu! 谱面", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
@@ -149,7 +177,7 @@ public partial class MainWindow
             {
                 var scene = OsuScene.Parse(editor.Text);
                 foreach (var name in scene.Sprites.SelectMany(s => Enumerable.Range(0, Math.Max(1, s.Frames)).Select(s.Texture)).Distinct())
-                    if (!pending.ContainsKey(name) && !File.Exists(OsuImport.Asset(OsuImport.Asset(_workspace.RootPath, "storyboard"), name))) throw new FileNotFoundException("缺少图片：" + name);
+                    if (!pending.ContainsKey(name) && !File.Exists(OsuImport.Asset(OsuImport.Asset(OsuImport.SetRoot(_workspace.RootPath,_workspace.Project), "storyboard"), name))) throw new FileNotFoundException("缺少图片：" + name);
                 warnings = string.Join("、", scene.Unsupported);
                 dialog.DialogResult = true;
             }
@@ -160,7 +188,7 @@ public partial class MainWindow
         {
             if (pending.Count > 0)
             {
-                var directory = Directory.CreateDirectory(OsuImport.Asset(_workspace.RootPath, "storyboard"));
+                var directory = Directory.CreateDirectory(OsuImport.Asset(OsuImport.SetRoot(_workspace.RootPath,_workspace.Project), "storyboard"));
                 foreach (var (name, source) in pending)
                     File.Copy(source, OsuImport.Asset(directory.FullName, name));
             }

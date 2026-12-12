@@ -42,7 +42,7 @@ public sealed class ProjectAudioComposer(MediaToolchain tools)
         var assets = enabled.Select(clip => project.MediaAssets.First(asset => asset.Id == clip.MediaAssetId)).ToArray();
         var identity = new
         {
-            Master = master, Cover = cover,
+            project.OsuImportDirectory, Master = master, Cover = cover,
             Accompaniment = alternative,
             MasterWrite = File.GetLastWriteTimeUtc(masterPath),
             Clips = enabled,
@@ -90,7 +90,7 @@ public sealed class ProjectAudioComposer(MediaToolchain tools)
         {
         if (identity.Hitsound is { } difficulty)
         {
-            await Storyboard.OsuHitsounds.Render(tools, Path.Combine(workspacePath,"hitsounds"), difficulty, hitTrack, master.Duration.TotalSeconds, project.IgnoreHitnormal, cancellationToken).ConfigureAwait(false);
+            await Storyboard.OsuHitsounds.Render(tools, Path.Combine(Storyboard.OsuImport.SetRoot(workspacePath,project),project.StoryboardDifficulty.HasValue ? "storyboard" : "hitsounds"), difficulty, hitTrack, master.Duration.TotalSeconds, project.IgnoreHitnormal, cancellationToken).ConfigureAwait(false);
             arguments.AddRange(["-f","f32le","-ar","48000","-ac","2","-i",hitTrack]);
             labels.Add($"[{input}:a]");
         }

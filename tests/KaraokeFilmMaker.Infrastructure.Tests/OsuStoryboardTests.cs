@@ -12,6 +12,69 @@ namespace KaraokeFilmMaker.Infrastructure.Tests;
 public class OsuStoryboardTests
 {
     [Fact]
+    public async Task FollowLightLeavesSilentIntervalEmptyEvenWhenSpriteKeepsMoving()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            string assets = root.CreateSubdirectory("storyboard").FullName;
+            int[] times = [100, 300, 500, 4100, 4300, 4500];
+            int[] xs = [60, 160, 260, 80, 180, 280];
+            var notes = times.Select((t,i) => $"{xs[i]},150,{t},1,0,0:0:0:0:");
+            await File.WriteAllLinesAsync(Path.Combine(assets,"map.osu"), new[]{"[HitObjects]"}.Concat(notes));
+            var moves = times.Select((t,i) => $" M,0,{t},,{xs[i]+64},198");
+            var project = KaraokeFilmMaker.Domain.Projects.KaraokeProject.Create("test",DateTimeOffset.UtcNow) with {
+                StoryboardScript = "[Events]\nSprite,Foreground,Centre,\"marker.png\",124,198\n"+string.Join("\n",moves),
+                ShowFollowLight = true, StoryboardDifficulty = 0, OsuDifficulties = [new("test","map.osu")]
+            };
+            var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+            await File.WriteAllBytesAsync(Path.Combine(assets,"marker.png"),png);
+            await using var on = new WpfSubtitleFrameRenderer(project,workspacePath:root.FullName);
+            await using var off = new WpfSubtitleFrameRenderer(project with {ShowFollowLight=false},workspacePath:root.FullName);
+            foreach(int ms in new[]{200,300,340,2000,4300})
+            {
+                var time = ProjectTime.FromSeconds(ms/1000d);
+                var a = await on.RenderAsync(time,640,480);
+                var b = await off.RenderAsync(time,640,480);
+                if (ms==200)
+                {
+                    // Midway between two instantaneous sprite jumps: cursor at x=174, trail behind it.
+                    Assert.True(a.BgraPixels.Span[198*a.Stride+174*4+3]>100);
+                    Assert.True(a.BgraPixels.Span[198*a.Stride+150*4+3]>0);
+                }
+                if (ms==340)
+                {
+                    // A rotating spark below the previous hit stays anchored after the head moves away.
+                    Assert.True(a.BgraPixels.Span[207*a.Stride+217*4+3]>0);
+                }
+                Assert.Equal(ms==2000,a.BgraPixels.Span.SequenceEqual(b.BgraPixels.Span));
+            }
+        }
+        finally { root.Delete(true); }
+    }
+    [Fact]
+    public void ClapTriggerFadesAtAuthoredHitsInsideItsWindow()
+    {
+        string[] map = ["[HitObjects]", "443,197,33950,1,8,0:0:0:0:", "301,297,34543,1,4,0:0:0:0:", "300,200,36000,1,8,0:0:0:0:"];
+        const string script = "[Events]\nSprite,Foreground,Centre,\"mask.png\",320,240\n F,0,0,,0\n T,HitSoundClap,33611,35000\n  F,0,0,320,1,0.4";
+        var scene = OsuScene.Parse(OsuImport.ExpandHitTriggers(script,map,Path.GetTempPath()));
+        var commands = Assert.Single(scene.Sprites).Commands;
+        Assert.Equal(2,commands.Count);
+        Assert.Equal((33950d,34270d),(commands[1].Start,commands[1].End));
+    }
+
+    [Theory]
+    [InlineData("M,0,55221,0,345,107,64,56", 55221)]
+    [InlineData("F,0,13783,13229,1,0", 13783)]
+    public void ReversedCommandEndBecomesInstantaneous(string command, int time)
+    {
+        var scene = OsuScene.Parse($"[Events]\nSprite,Foreground,Centre,\"light.png\",0,0\n {command}");
+        var parsed = Assert.Single(Assert.Single(scene.Sprites).Commands);
+        Assert.Equal(time, parsed.Start);
+        Assert.Equal(parsed.Start, parsed.End);
+    }
+
+    [Fact]
     public void DuplicatedImportedSectionRetainsIntentionalInstancesAndLaterCues()
     {
         const string sprite = "Sprite,Foreground,Centre,\"SB/watasiha.png\",320,240\n";
@@ -76,6 +139,9 @@ public class OsuStoryboardTests
             await MediaProcess.RunAsync(tools.FfmpegPath, ["-v", "error", "-f", "lavfi", "-i", "color=blue:s=32x32", "-frames:v", "1", "-update", "1", Path.Combine(maps,"background.png")]);
             await File.WriteAllTextAsync(map, "osu file format v14\n[General]\nAudioFilename: song.wav\n[Metadata]\nTitle: Test\n[Events]\n0,0,\"background.png\",0,0\n");
             await File.WriteAllTextAsync(Path.Combine(maps, "scene.osb"), "[Events]\nSprite,Foreground,Centre,\"red.png\",320,240\n L,0,2\n  M,0,0,500,100,240,500,240");
+            string extras = Directory.CreateDirectory(Path.Combine(maps, "extras")).FullName;
+            await File.WriteAllTextAsync(Path.Combine(extras, "credits.txt"), "artist credits");
+            await File.WriteAllTextAsync(Path.Combine(maps, "z-hard.osu"), (await File.ReadAllTextAsync(map)) + "Sprite,Foreground,Centre,\"red.png\",10,20\n");
             string source = kind == "osu" ? map : maps;
             if (kind == "osz") { source = Path.Combine(root.FullName, "test.osz"); ZipFile.CreateFromDirectory(maps, source); }
             var service = new WorkspaceService(new JsonProjectRepository(), new FfprobeMediaReader(tools));
@@ -84,6 +150,20 @@ public class OsuStoryboardTests
             var target = root.CreateSubdirectory("chosen-destination").FullName;
             session = await OsuImport.SaveDraftAsync(service, session, target, default);
             Assert.Equal(target, Path.GetDirectoryName(session.RootPath));
+            var existing = await service.CreateAsync(root.CreateSubdirectory("existing").FullName, "existing");
+            var merged = await OsuImport.ImportIntoAsync(service, existing, source, default);
+            Assert.Equal(existing.ProjectFilePath, merged.ProjectFilePath);
+            Assert.Equal(existing.Project.Id, merged.Project.Id);
+            var set = OsuImport.SetRoot(merged.RootPath, merged.Project);
+            Assert.Equal("artist credits", await File.ReadAllTextAsync(Path.Combine(set, "storyboard", "extras", "credits.txt")));
+            const string custom = "[Events]\n// custom edit";
+            var selected = await OsuImport.SelectDifficultyAsync(merged.RootPath, merged.Project with { StoryboardScript = custom }, 1, default);
+            Assert.Contains("10,20", selected.StoryboardScript);
+            Assert.Equal(0, selected.HitsoundDifficulty);
+            await service.SaveAsync(merged with { Project = selected });
+            var reopened = await service.OpenAsync(merged.ProjectFilePath!);
+            var restored = await OsuImport.SelectDifficultyAsync(reopened.RootPath, reopened.Project, 0, default);
+            Assert.Equal(custom, restored.StoryboardScript);
             Directory.Move(dest, dest + "-offline");
             Directory.Move(maps, maps + "-offline");
             session = await service.OpenAsync(session.ProjectFilePath!);

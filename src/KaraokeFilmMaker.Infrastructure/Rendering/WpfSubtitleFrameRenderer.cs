@@ -21,10 +21,14 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
     private DrawingVisual? _visual;
     private RenderTargetBitmap? _bitmap;
 
+    private readonly Task<Storyboard.FollowLight>? _light;
+    private readonly bool _keepPremultiplied;
     private readonly string? _workspacePath;
-    public WpfSubtitleFrameRenderer(KaraokeProject project, AudioVisualizationData? audioVisualization = null, string? workspacePath = null)
+    public WpfSubtitleFrameRenderer(KaraokeProject project, AudioVisualizationData? audioVisualization = null, string? workspacePath = null, bool keepPremultiplied = false)
     {
-        _workspacePath = workspacePath;
+        _keepPremultiplied = keepPremultiplied;
+        _workspacePath = workspacePath == null ? null : Storyboard.OsuImport.SetRoot(workspacePath, project);
+        _light = Storyboard.FollowLight.Load(_workspacePath, project);
         _project = project;
         _audioVisualization = audioVisualization;
         var thread = new Thread(() =>
@@ -58,6 +62,7 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
             throw new ArgumentOutOfRangeException(nameof(width), "字幕帧尺寸必须为正数，长边不超过 1920，短边不超过 1080。");
         }
 
+        if (_light != null) await _light.WaitAsync(cancellationToken).ConfigureAwait(false);
         Dispatcher dispatcher = await _dispatcherReady.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
         return await dispatcher.InvokeAsync(() => RenderFrame(projectTime, width, height),
             DispatcherPriority.Background, cancellationToken).Task.ConfigureAwait(false);
@@ -68,7 +73,7 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
         DrawingVisual visual = _visual ??= new DrawingVisual();
         using (DrawingContext context = visual.RenderOpen())
         {
-            _storyboard.Draw(context, _project.StoryboardScript, _workspacePath, time.TotalMilliseconds, width, height);
+            _storyboard.Draw(context, _project.StoryboardScript, _workspacePath, time.TotalMilliseconds, width, height, followLight: _light?.Result);
             if (_project.AudioVisualizationEnabled && _project.AudioVisualizationStyle.IsAvailable())
             {
                 _audioVisualizationPainter.Draw(context, _audioVisualization, time, width, height, _project.AudioVisualizationStyle);
@@ -86,6 +91,7 @@ public sealed class WpfSubtitleFrameRenderer : ISubtitleFrameRenderer, IAsyncDis
         int stride = checked(width * 4);
         byte[] pixels = new byte[checked(stride * height)];
         bitmap.CopyPixels(pixels, stride, 0);
+        if (_keepPremultiplied) return new RenderedFrame(width, height, stride, pixels);
         // WPF produces premultiplied alpha; the media boundary uses straight-alpha BGRA.
         for (var index = 0; index < pixels.Length; index += 4)
         {

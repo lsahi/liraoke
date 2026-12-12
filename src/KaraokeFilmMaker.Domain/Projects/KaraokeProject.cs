@@ -64,6 +64,10 @@ public sealed record KaraokeProject(
     public IReadOnlyList<OsuDifficulty> OsuDifficulties { get; init; } = [];
     public bool IgnoreHitnormal { get; init; }
     public bool HitsoundEnabled { get; init; }
+    public bool ShowFollowLight { get; init; }
+    public int? StoryboardDifficulty { get; init; }
+    public string? OsuImportDirectory { get; init; }
+    public Dictionary<int, string> StoryboardEdits { get; init; } = [];
     public int HitsoundDifficulty { get; init; }
     public string? StoryboardScript { get; init; }
     public SongTitleSettings SongTitle { get; init; } = new();

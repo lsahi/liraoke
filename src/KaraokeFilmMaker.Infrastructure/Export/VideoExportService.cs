@@ -116,14 +116,21 @@ public sealed class VideoExportService(MediaToolchain tools)
             graph.Append($"[bg{index}][v{index}]overlay=eof_action=pass:repeatlast=0:enable='gte(t,{start})*lt(t,{end})'[bg{index + 1}];");
         }
 
-        graph.Append($"[bg{clips.Length}][0:v]overlay=alpha=straight:eof_action=pass:repeatlast=0,format=yuv420p[out]");
+        bool storyboard = !string.IsNullOrWhiteSpace(project.StoryboardScript);
+        // RGB result = background * (1 - overlay alpha) + premultiplied overlay RGB.
+        // This also preserves additive light where the overlay has zero coverage.
+        if (storyboard)
+        {
+            graph.Append($"[0:v]split[rgba][light];[rgba]lutrgb=r=0:g=0:b=0[mask];[bg{clips.Length}][mask]overlay=format=rgb:alpha=straight:repeatlast=0,format=gbrp[dim];[light]format=gbrp[rgb];[dim][rgb]blend=all_mode=addition,format=yuv420p[out]");
+        }
+        else graph.Append($"[bg{clips.Length}][0:v]overlay=alpha=straight:eof_action=pass:repeatlast=0,format=yuv420p[out]");
         args.AddRange(["-filter_complex_threads", "1", "-filter_complex", graph.ToString(), "-map", "[out]", "-map", "1:a:0",
             "-c:v", "libx264", "-preset", "fast", "-b:v", $"{preset.VideoBitrateKbps}k", "-threads", Math.Clamp(Environment.ProcessorCount - 1, 1, 8).ToString(),
             "-c:a", "aac", "-b:a", $"{preset.AudioBitrateKbps}k", "-t", ProjectAudioComposer.Number(seconds),
             "-movflags", "+faststart", "-progress", "pipe:1", temporary]);
         try
         {
-            await using var renderer = new WpfSubtitleFrameRenderer(project, visualization, workspacePath);
+            await using var renderer = new WpfSubtitleFrameRenderer(project, visualization, workspacePath, keepPremultiplied: storyboard);
             long count = (long)Math.Ceiling((decimal)area.Duration.Microseconds * preset.FramesPerSecond / 1_000_000);
             await MediaProcess.RunAsync(tools.FfmpegPath, args, cancellationToken, async (stream, token) =>
             {

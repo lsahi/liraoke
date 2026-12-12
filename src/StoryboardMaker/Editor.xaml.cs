@@ -161,14 +161,13 @@ public partial class Editor : Window
 
     private async void ImportProject(object sender, RoutedEventArgs e)
     {
-        if (Pick("LiraOK 工程或 osu! 谱面包|*.lrn;*.osz") is string path)
+        if (Pick("LiraOK 工程|*.lrn") is string path)
             await ImportAsync(path);
     }
 
     private async void ImportFolder(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "选择包含 .osu 难度文件的歌曲文件夹" };
-        if (dialog.ShowDialog(this) == true) await ImportAsync(dialog.FolderName);
+        if (OsuSetPicker.Pick(this) is { } source) await ImportAsync(source);
     }
 
     private async Task ImportAsync(string source)
@@ -180,7 +179,7 @@ public partial class Editor : Window
         {
             var repository = new KaraokeFilmMaker.Infrastructure.Persistence.JsonProjectRepository();
             string projectFile = source;
-            if (Directory.Exists(source) || Path.GetExtension(source).Equals(".osz", StringComparison.OrdinalIgnoreCase))
+            if (Directory.Exists(source) || Path.GetExtension(source).Equals(".osu", StringComparison.OrdinalIgnoreCase) || Path.GetExtension(source).Equals(".osz", StringComparison.OrdinalIgnoreCase))
             {
                 // Imported assets must outlive the editor: saved scenes reference these files.
                 var parent = Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(
@@ -219,7 +218,7 @@ public partial class Editor : Window
         foreach (var sprite in scene.Sprites.OrderBy(s => s.Layer))
         {
             double start = Math.Max(0, sprite.Commands.FirstOrDefault()?.Start / 1000 ?? 0);
-            imported.Add(new Item(sprite.Path, "osu", Path.Combine(root, "storyboard"), prefix + Encode(sprite),
+            imported.Add(new Item(sprite.Path, "osu", Path.Combine(OsuImport.SetRoot(root, project), "storyboard"), prefix + Encode(sprite),
                 Start: start, End: Math.Max(start + .001, sprite.LastTime / 1000), SourceStart: start));
         }
 
@@ -249,6 +248,11 @@ public partial class Editor : Window
         lines.Add(header);
         foreach (var c in s.Commands)
         {
+            if (c.Kind == "Add")
+            {
+                lines.Add(FormattableString.Invariant($" P,{c.Easing},{c.Start},{c.End},A"));
+                continue;
+            }
             var values = c.From.Concat(c.To).Select(n => n.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
             lines.Add(FormattableString.Invariant($" {c.Kind},{c.Easing},{c.Start},{c.End},{string.Join(",", values)}"));
         }
